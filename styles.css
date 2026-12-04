@@ -223,3 +223,6 @@ body:not(.app-locked) .auth-screen{display:none}
 .sidebar .nav-link:hover .nav-icon{background:#e1ebe3;color:var(--green-dark)}
 .sidebar .nav-link.active .nav-icon{background:var(--green);color:#fff}
 @media(max-width:700px){.sidebar .nav-link{width:41px;height:41px}.sidebar .nav-link .nav-icon{width:34px;height:34px;font-size:11px}.sidebar .nav-link .nav-icon svg{width:18px;height:18px}}
+
+/* iPhone : le haut de l'écran (zone d'état / encoche) floutait la barre du haut : on décale tout l'affichage vers le bas */
+@media(max-width:700px){.sidebar{height:calc(57px + 16px + env(safe-area-inset-top,0px));padding-top:calc(16px + env(safe-area-inset-top,0px))}}
