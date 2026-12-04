@@ -188,3 +188,32 @@ body:not(.app-locked) .auth-screen{display:none}
 .faceid-actions{display:flex;align-items:center;gap:10px}
 .auth-card .text-button{margin-top:10px}
 @media(max-width:700px){.faceid-banner{margin:-6px 0 14px}}
+
+/* Frais remboursables : pastille sur les lignes, case du formulaire, vue « Note de frais » */
+.reimb-badge{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:20px;background:#e3f1e8;border:1px solid #9fcab0;color:#17613a;font:700 10px 'DM Sans',sans-serif;font-style:normal;white-space:nowrap;width:fit-content}
+.reimbursable-field small{color:#8a948b;font-weight:400}
+.expenses-view{display:none}
+.expenses-active .dash-view,.expenses-active .admin-view,.expenses-active .recurring-view,.expenses-active .stats-view{display:none}
+.expenses-active .expenses-view{display:block}
+.stats-active .expenses-view,.recurring-active .expenses-view,.admin-active .expenses-view{display:none}
+.expenses-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;background:#edf4ef;border-radius:10px;padding:14px 16px;margin-bottom:12px;color:var(--green-dark);font-size:12px;font-weight:600}
+.expenses-total strong{font:700 24px Manrope,sans-serif;letter-spacing:-.6px}
+.expense-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto 100px 38px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #f0f2ef}
+.expense-row time{font-size:11px;color:#7e877e;white-space:nowrap}
+.expense-name strong,.expense-name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expense-name strong{font-size:12px;font-weight:600}
+.expense-name span{font-size:10px;color:#969e97;margin-top:3px}
+.expense-status{border:1px solid #f1b66b;background:#fff0d9;color:#a85a00;border-radius:20px;padding:4px 9px;font:700 10px 'DM Sans',sans-serif;white-space:nowrap}
+.expense-status.realized{border-color:#2f9a5b;background:#dff3e6;color:#17713d}
+.expense-amount{text-align:right;font:600 13px Manrope,sans-serif}
+.expenses-categories{margin-top:18px;padding-top:14px;border-top:1px solid #f0f2ef}
+.expenses-category{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;color:#59635a}
+.expenses-category strong{font:600 12px Manrope,sans-serif;color:#263229}
+@media(max-width:700px){.expense-row{grid-template-columns:minmax(0,1fr) auto 34px;grid-template-areas:'name amount edit' 'date status status';gap:4px 8px}.expense-row time{grid-area:date}.expense-name{grid-area:name}.expense-amount{grid-area:amount}.expense-status{grid-area:status;justify-self:end}.expense-row .row-button{grid-area:edit}.expenses-total strong{font-size:21px}}
+
+/* « VOS COMPTES » cliquable : tous les comptes / compte par défaut */
+.eyebrow-toggle{border:0;background:transparent;padding:3px 7px 3px 0;margin:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border-radius:6px}
+.eyebrow-toggle span{color:var(--green);font-size:12px;letter-spacing:0}
+.eyebrow-toggle:hover{color:var(--green-dark)}
+.eyebrow-toggle[aria-pressed="true"]{color:var(--green-dark)}
+.eyebrow-toggle[aria-pressed="true"] span{background:#e3f1e8;border-radius:10px;padding:0 5px}
