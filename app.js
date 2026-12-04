@@ -56,6 +56,7 @@ let displayedMonth = new Date();
 displayedMonth.setDate(1);
 const typeFilter = new Set(); // types d'opération affichés (vide = tous) — vue temporaire
 let viewAccountId = ''; // compte cliqué dans « Vos comptes » (vue temporaire, non enregistrée)
+let viewOverride = false; // true : on a quitté le compte par défaut de l'administration (tous les comptes, ou un compte cliqué)
 let editingOperationId = null; // opération en cours de modification (null = nouvelle opération)
 
 // Remet des données (ancien stockage local, sauvegarde importée) au bon format.
@@ -242,7 +243,7 @@ function accountBalance(account, monthEnd, planned) {
 }
 // « Compte affiché au lancement » (Administration) : un seul compte, ou tous.
 function selectedAccountId() {
-  if (state.accounts.some(account => account.id === state.adminDefaultAccountId)) return state.adminDefaultAccountId;
+  if (!viewOverride && state.accounts.some(account => account.id === state.adminDefaultAccountId)) return state.adminDefaultAccountId;
   return state.accounts.some(account => account.id === viewAccountId) ? viewAccountId : '';
 }
 function visibleAccounts() {
@@ -311,7 +312,8 @@ function render() {
   // Quand tous les comptes sont affichés, un clic sur un compte ne garde que celui-ci.
   const canPick = !selectedAccountId() && state.accounts.length > 1;
   $('accounts-list').innerHTML = accounts.map(account => `<div class="account-row${canPick ? ' is-clickable' : ''}"${canPick ? ` role="button" tabindex="0" data-pick-account="${escapeHTML(account.id)}" aria-label="Afficher uniquement ${escapeHTML(account.name)}"` : ''}><span class="account-avatar">${escapeHTML(account.icon || '▤')}</span><div class="account-meta"><strong>${escapeHTML(account.name)}</strong><span>Solde au ${escapeHTML(dateFormatter.format(new Date()))}</span></div><strong class="account-balance">${money(accountBalance(account, monthEnd, false))}</strong>${canPick ? '<span class="account-open" aria-hidden="true">›</span>' : ''}</div>`).join('');
-  const viewing = !state.adminDefaultAccountId && selectedAccountId() === viewAccountId && viewAccountId !== '';
+  const viewing = viewAccountId !== '' && selectedAccountId() === viewAccountId;
+  $('accounts-toggle').setAttribute('aria-pressed', String(viewOverride));
   $('clear-account-filter').classList.toggle('hidden', !viewing);
   $('accounts-total-label').textContent = accounts.length === 1 && state.accounts.length > 1 ? 'Solde du compte' : 'Total des comptes';
   $('operations-title').textContent = accounts.length === 1 && state.accounts.length > 1 ? `Opérations · ${accounts[0].name}` : 'Opérations';
@@ -329,7 +331,7 @@ function render() {
     const place = operation.place ? ` · 📍 ${operation.place}` : '';
     const id = escapeHTML(operation.id);
     const title = escapeHTML(operation.title);
-    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong><span>${escapeHTML(info.label)} · ${escapeHTML(accountName(operation.accountId))}${escapeHTML(destination)}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${operation.type === 'income' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
+    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${escapeHTML(accountName(operation.accountId))}${escapeHTML(destination)}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${operation.type === 'income' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
   }).join('');
   const filteredOut = listed.length > 0 && shown.length === 0;
   $('empty-title').textContent = filteredOut || searching ? 'Aucune opération ne correspond' : 'Rien à afficher pour le moment';
@@ -347,6 +349,7 @@ function render() {
     renderPlaceOptions();
   }
   renderStats();
+  renderExpenses();
   renderAdmin();
   if ($('dashboard').classList.contains('recurring-active')) renderRecurring();
 }
@@ -370,6 +373,7 @@ function updateTypeFields() {
   const type = $('operation-type').value;
   const internal = isInternal({ type });
   $('destination-account-field').classList.toggle('hidden', !internal);
+  $('reimbursable-field').classList.toggle('hidden', internal || type === 'income'); // seules les dépenses sont remboursables
   if (!editingOperationId) {
     $('operation-recurring').disabled = internal;
     $('operation-recurring').checked = false;
@@ -432,6 +436,7 @@ function openOperationDialog(operation) {
   if (!isInternal(operation)) $('operation-category').value = operation.category || '';
   $('operation-title').value = operation.title;
   $('operation-realized').checked = operation.status === 'realized';
+  $('operation-reimbursable').checked = operation.reimbursable === true;
   const colorInput = document.querySelector(`input[name="operation-color"][value="${COLOR_CLASSES[operation.color] ? operation.color : ''}"]`);
   if (colorInput) colorInput.checked = true;
   if (operation.place) {
@@ -474,7 +479,8 @@ function submitOperation(event) {
     category: internal ? TYPE_INFO[type].label : $('operation-category').value,
     place,
     title: $('operation-title').value.trim(),
-    color: (document.querySelector('input[name="operation-color"]:checked') || {}).value || ''
+    color: (document.querySelector('input[name="operation-color"]:checked') || {}).value || '',
+    reimbursable: !internal && type !== 'income' && $('operation-reimbursable').checked
   };
   if (editing) {
     const following = $('operation-apply-series').checked ? followingInSeries(editing) : [];
@@ -521,6 +527,8 @@ function showView(name) {
   $('dashboard').classList.toggle('admin-active', name === 'admin');
   $('dashboard').classList.toggle('recurring-active', name === 'recurring');
   $('dashboard').classList.toggle('stats-active', name === 'stats');
+  $('dashboard').classList.toggle('expenses-active', name === 'expenses');
+  $('expenses-nav-link').classList.toggle('active', name === 'expenses');
   $('stats-nav-link').classList.toggle('active', name === 'stats');
   $('admin-nav-link').classList.toggle('active', name === 'admin');
   $('recurring-nav-link').classList.toggle('active', name === 'recurring');
@@ -529,7 +537,7 @@ function showView(name) {
   if (name === 'recurring') renderRecurring();
 }
 function setAdminView(active) { showView(active ? 'admin' : 'dash'); }
-function viewFromHash() { return location.hash === '#admin' ? 'admin' : location.hash === '#recurring' ? 'recurring' : location.hash === '#statistiques' ? 'stats' : 'dash'; }
+function viewFromHash() { return location.hash === '#admin' ? 'admin' : location.hash === '#recurring' ? 'recurring' : location.hash === '#statistiques' ? 'stats' : location.hash === '#note-de-frais' ? 'expenses' : 'dash'; }
 function renderAdmin() {
   const current = selectedAccountId();
   $('admin-default-account').innerHTML = '<option value="">Tous les comptes</option>' + state.accounts.map(account => `<option value="${escapeHTML(account.id)}">${escapeHTML(account.name)}</option>`).join('');
@@ -590,7 +598,9 @@ $('clear-filters').addEventListener('click', () => { typeFilter.clear(); planned
 $('operation-search').addEventListener('input', render);
 
 // Vue sur un seul compte
-function pickAccount(id) { viewAccountId = id; render(); }
+function pickAccount(id) { viewAccountId = id; viewOverride = true; render(); }
+// Un clic sur « Vos comptes » affiche tous les comptes ; un second clic revient au compte par défaut de l'administration.
+$('accounts-toggle').addEventListener('click', () => { viewOverride = !viewOverride; viewAccountId = ''; render(); });
 $('accounts-list').addEventListener('click', event => {
   const row = event.target.closest('[data-pick-account]');
   if (row) pickAccount(row.dataset.pickAccount);
@@ -643,11 +653,21 @@ $('edit-account-form').addEventListener('submit', event => {
 // Administration : navigation
 $('admin-nav-link').addEventListener('click', event => { event.preventDefault(); history.replaceState(null, '', '#admin'); setAdminView(true); window.scrollTo(0, 0); });
 $('admin-back').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); setAdminView(false); });
+$('expenses-nav-link').addEventListener('click', event => { event.preventDefault(); history.replaceState(null, '', '#note-de-frais'); showView('expenses'); window.scrollTo(0, 0); });
 $('stats-nav-link').addEventListener('click', event => { event.preventDefault(); history.replaceState(null, '', '#statistiques'); showView('stats'); window.scrollTo(0, 0); });
+$('expenses-back').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); showView('dash'); });
+$('expenses-previous-month').addEventListener('click', () => changeMonth(-1));
+$('expenses-next-month').addEventListener('click', () => changeMonth(1));
+$('expenses-current-month').addEventListener('click', () => { displayedMonth = new Date(); displayedMonth.setDate(1); render(); });
+$('expenses-list').addEventListener('click', event => {
+  const button = event.target.closest('[data-edit]');
+  const operation = button && state.operations.find(item => item.id === button.dataset.edit);
+  if (operation) openOperationDialog(operation);
+});
 $('stats-back').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); showView('dash'); });
 $('recurring-nav-link').addEventListener('click', event => { event.preventDefault(); history.replaceState(null, '', '#recurring'); showView('recurring'); window.scrollTo(0, 0); });
 $('recurring-back').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); showView('dash'); });
-document.querySelectorAll('.sidebar .nav-link:not(#admin-nav-link):not(#recurring-nav-link):not(#stats-nav-link)').forEach(link => link.addEventListener('click', () => showView('dash')));
+document.querySelectorAll('.sidebar .nav-link:not(#admin-nav-link):not(#recurring-nav-link):not(#stats-nav-link):not(#expenses-nav-link)').forEach(link => link.addEventListener('click', () => showView('dash')));
 window.addEventListener('hashchange', () => showView(viewFromHash()));
 
 // Administration : compte affiché et comptes
@@ -944,14 +964,14 @@ function exportJson() {
 }
 function exportCsv() {
   const cell = value => { const text = String(value ?? ''); return /[;"\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text; };
-  const header = ['Date', 'Type', 'Libellé', 'Montant', 'Sens', 'Compte', 'Compte destinataire', 'Catégorie', 'Lieu', 'Statut'];
+  const header = ['Date', 'Type', 'Libellé', 'Montant', 'Sens', 'Compte', 'Compte destinataire', 'Catégorie', 'Lieu', 'Statut', 'Frais remboursable'];
   const rows = [...state.operations].sort((a, b) => a.date.localeCompare(b.date)).map(operation => [
     operation.date, (TYPE_INFO[operation.type] || TYPE_INFO.card).label, operation.title,
     Number(operation.amount).toFixed(2).replace('.', ','),
     operation.type === 'income' ? 'Entrée' : isInternal(operation) ? 'Mouvement interne' : 'Sortie',
     accountName(operation.accountId), isInternal(operation) && operation.destinationAccountId ? accountName(operation.destinationAccountId) : '',
     isInternal(operation) ? '' : operation.category || '', operation.place || '',
-    operation.status === 'realized' ? 'Réalisée' : 'Prévue'
+    operation.status === 'realized' ? 'Réalisée' : 'Prévue', operation.reimbursable ? 'Oui' : ''
   ]);
   // BOM + séparateur « ; » : s'ouvre directement dans Excel en français.
   download(`plata-operations-${todayStamp()}.csv`, '﻿' + [header, ...rows].map(row => row.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
@@ -967,7 +987,7 @@ async function importJson(file) {
   const incoming = normalizeState(data);
   if (!confirm(`Restaurer cette sauvegarde ?\n\nElle REMPLACE toutes les données actuelles (${state.accounts.length} compte(s), ${state.operations.length} opération(s)) par ${incoming.accounts.length} compte(s) et ${incoming.operations.length} opération(s).\n\nPensez à exporter une sauvegarde de l’état actuel avant.`)) return;
   state.accounts = incoming.accounts; state.operations = incoming.operations; state.categories = incoming.categories; state.places = incoming.places;
-  viewAccountId = '';
+  viewAccountId = ''; viewOverride = false;
   saveState(); render();
   notify('Sauvegarde restaurée.');
 }
@@ -1014,6 +1034,31 @@ function renderStats() {
     const delta = row.before === 0 && row.now > 0 ? ['new', 'nouveau'] : Math.abs(diff) < 0.005 ? ['same', 'stable'] : diff > 0 ? ['up', `▲ +${money(diff)}`] : ['down', `▼ −${money(-diff)}`];
     return `<div class="stats-row"><div class="stats-name"><strong>${escapeHTML(row.name)}</strong><span class="stats-delta ${delta[0]}">${escapeHTML(delta[1])}</span></div><div class="bar-line"><div class="bar current" style="width:${width(row.now)}%"></div><em>${money(row.now)}</em></div><div class="bar-line"><div class="bar previous" style="width:${width(row.before)}%"></div><em>${money(row.before)}</em></div></div>`;
   }).join('');
+}
+
+/* ---------- Note de frais : dépenses « Frais remboursable » du mois, tous comptes confondus ---------- */
+function renderExpenses() {
+  const monthKey = toMonthKey(displayedMonth);
+  const label = monthFormatter.format(displayedMonth);
+  const items = state.operations.filter(operation => operation.reimbursable === true && !isInternal(operation) && operation.type !== 'income' && operation.date.startsWith(monthKey))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const total = items.reduce((sum, operation) => sum + Number(operation.amount), 0);
+  $('expenses-month-label').textContent = label;
+  $('expenses-badge').textContent = `${items.length} frais`;
+  $('expenses-total').textContent = money(total);
+  const planned = items.filter(operation => operation.status !== 'realized').length;
+  $('expenses-intro').textContent = items.length
+    ? `${items.length} dépense${items.length > 1 ? 's' : ''} à reporter sur la note de frais de ${label}${planned ? ` (dont ${planned} pas encore réalisée${planned > 1 ? 's' : ''})` : ''}.`
+    : `Aucun frais remboursable en ${label}. Cochez « Frais remboursable » à la saisie d’une dépense pour la retrouver ici.`;
+  $('expenses-list').innerHTML = items.map(operation => {
+    const id = escapeHTML(operation.id);
+    return `<article class="expense-row"><time datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><div class="expense-name"><strong>${escapeHTML(operation.title)}</strong><span>${escapeHTML([operation.category, operation.place, accountName(operation.accountId)].filter(Boolean).join(' · '))}</span></div><span class="expense-status${operation.status === 'realized' ? ' realized' : ''}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</span><strong class="expense-amount">${money(Number(operation.amount))}</strong><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${escapeHTML(operation.title)}">✎</button></article>`;
+  }).join('');
+  const byCategory = new Map();
+  items.forEach(operation => { const name = operation.category || 'Sans catégorie'; byCategory.set(name, (byCategory.get(name) || 0) + Number(operation.amount)); });
+  $('expenses-categories').innerHTML = byCategory.size > 1
+    ? `<p class="eyebrow">PAR CATÉGORIE</p>${[...byCategory.entries()].sort((a, b) => b[1] - a[1]).map(([name, value]) => `<div class="expenses-category"><span>${escapeHTML(name)}</span><strong>${money(value)}</strong></div>`).join('')}`
+    : '';
 }
 
 /* ---------- Opérations récurrentes (séries) ---------- */
