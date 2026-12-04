@@ -217,3 +217,9 @@ body:not(.app-locked) .auth-screen{display:none}
 .eyebrow-toggle:hover{color:var(--green-dark)}
 .eyebrow-toggle[aria-pressed="true"]{color:var(--green-dark)}
 .eyebrow-toggle[aria-pressed="true"] span{background:#e3f1e8;border-radius:10px;padding:0 5px}
+
+/* Menu latéral : pictogrammes explicites dans de petits cercles */
+.sidebar .nav-link .nav-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eef2ee;color:#667168;font:800 10.5px 'DM Sans',sans-serif;letter-spacing:.2px;transition:background .15s,color .15s}
+.sidebar .nav-link:hover .nav-icon{background:#e1ebe3;color:var(--green-dark)}
+.sidebar .nav-link.active .nav-icon{background:var(--green);color:#fff}
+@media(max-width:700px){.sidebar .nav-link{width:41px;height:41px}.sidebar .nav-link .nav-icon{width:34px;height:34px;font-size:11px}.sidebar .nav-link .nav-icon svg{width:18px;height:18px}}
