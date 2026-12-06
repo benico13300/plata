@@ -227,8 +227,15 @@ body:not(.app-locked) .auth-screen{display:none}
 /* iPhone : le haut de l'écran (zone d'état / encoche) floutait la barre du haut : on décale tout l'affichage vers le bas */
 @media(max-width:700px){.sidebar{height:calc(57px + 16px + env(safe-area-inset-top,0px));padding-top:calc(16px + env(safe-area-inset-top,0px))}}
 
-/* Mois affiché : le mois en cours ressort fortement */
-.month-controls h2{border-radius:999px;border:1.5px solid var(--line);background:#fff;color:#4c564e;padding:8px 22px;font-weight:700;transition:background .15s,color .15s}
-.month-controls h2.is-current{background:var(--green-dark);border-color:var(--green-dark);color:#fff;font-size:17px;letter-spacing:.2px;box-shadow:0 3px 10px rgba(23,76,55,.35)}
-.month-toolbar .text-button.away{background:#e3f1e8;border:1.5px solid var(--green);color:var(--green-dark);border-radius:999px;padding:7px 14px;font-weight:700}
-@media(max-width:390px){.month-controls h2{padding:7px 14px}.month-controls h2.is-current{font-size:15px}}
+/* Sélecteur de mois : bandeau contrasté ; le mois en cours a un aspect à part (plein, avec pastille « EN COURS ») */
+.month-toolbar{background:#e4eee8;border:1px solid #c7dccf;border-radius:16px;padding:10px 14px}
+.month-toolbar .icon-button{width:38px;height:38px;border:2px solid var(--green-dark);background:#fff;color:var(--green-dark);font-size:20px;font-weight:800;border-radius:12px;display:grid;place-items:center;transition:background .15s,color .15s}
+.month-toolbar .icon-button:hover{background:var(--green-dark);color:#fff}
+.month-controls h2{border-radius:12px;border:2px solid var(--green-dark);background:#fff;color:var(--green-dark);padding:7px 20px;font-size:16px;font-weight:800;letter-spacing:.2px;transition:background .15s,color .15s}
+.month-controls h2.is-current{background:var(--green-dark);color:#fff;font-size:17px;padding-right:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 10px rgba(23,76,55,.4)}
+.month-controls h2.is-current::after{content:'EN COURS';background:#ffd45c;color:#4a3500;border-radius:999px;padding:3px 8px;font:800 9px 'DM Sans',sans-serif;letter-spacing:.6px}
+.month-toolbar .text-button{font-weight:800;color:var(--green-dark)}
+.month-toolbar .text-button.away{background:var(--green-dark);border:2px solid var(--green-dark);color:#fff;border-radius:12px;padding:8px 14px}
+@media(max-width:390px){.month-controls h2{padding:7px 12px;font-size:14px}.month-controls h2.is-current{font-size:14px;gap:6px;padding-right:8px}.month-toolbar{padding:8px 10px}.month-toolbar .icon-button{width:34px;height:34px}}
+.month-controls h2{white-space:nowrap}
+@media(max-width:480px){.month-controls h2.is-current{gap:8px;padding:7px 12px}.month-controls h2.is-current::after{content:'';width:9px;height:9px;padding:0;background:#ffd45c;box-shadow:0 0 0 2px rgba(255,212,92,.35)}}
