@@ -263,6 +263,10 @@ function render() {
   const monthEnd = dateEndOfMonth(displayedMonth);
   $('month-label').textContent = monthFormatter.format(displayedMonth);
   $('stats-month-label').textContent = monthFormatter.format(displayedMonth);
+  // Mois en cours : étiquette sombre très contrastée ; autre mois : étiquette claire et bouton « Aujourd'hui » mis en avant.
+  const isCurrentMonth = monthKey === toMonthKey(new Date());
+  ['month-label', 'stats-month-label', 'expenses-month-label'].forEach(id => $(id).classList.toggle('is-current', isCurrentMonth));
+  ['current-month', 'stats-current-month', 'expenses-current-month'].forEach(id => { const button = $(id); if (button) button.classList.toggle('away', !isCurrentMonth); });
 
   const accounts = visibleAccounts();
   const monthOperations = visibleOperations().filter(operation => operation.date.startsWith(monthKey)).sort((a, b) => a.date.localeCompare(b.date));
