@@ -482,7 +482,7 @@ function submitOperation(event) {
     destinationAccountId: internal ? destinationId : null,
     category: internal ? TYPE_INFO[type].label : $('operation-category').value,
     place,
-    title: $('operation-title').value.trim(),
+    title: $('operation-title').value.trim().toLocaleUpperCase('fr'),
     color: (document.querySelector('input[name="operation-color"]:checked') || {}).value || '',
     reimbursable: !internal && type !== 'income' && $('operation-reimbursable').checked
   };
@@ -604,6 +604,11 @@ $('operation-search').addEventListener('input', render);
 // Vue sur un seul compte
 function pickAccount(id) { viewAccountId = id; viewOverride = true; render(); }
 // Un clic sur « Vos comptes » affiche tous les comptes ; un second clic revient au compte par défaut de l'administration.
+// Libellé : saisie forcée en majuscules (le curseur reste en place, accents conservés : é → É).
+$('operation-title').addEventListener('input', event => {
+  const field = event.target, start = field.selectionStart, end = field.selectionEnd, upper = field.value.toLocaleUpperCase('fr');
+  if (upper !== field.value) { field.value = upper; try { field.setSelectionRange(start, end); } catch (error) { /* champ sans sélection */ } }
+});
 $('accounts-toggle').addEventListener('click', () => { viewOverride = !viewOverride; viewAccountId = ''; render(); });
 $('accounts-list').addEventListener('click', event => {
   const row = event.target.closest('[data-pick-account]');

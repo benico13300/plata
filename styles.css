@@ -239,3 +239,4 @@ body:not(.app-locked) .auth-screen{display:none}
 @media(max-width:390px){.month-controls h2{padding:7px 12px;font-size:14px}.month-controls h2.is-current{font-size:14px;gap:6px;padding-right:8px}.month-toolbar{padding:8px 10px}.month-toolbar .icon-button{width:34px;height:34px}}
 .month-controls h2{white-space:nowrap}
 @media(max-width:480px){.month-controls h2.is-current{gap:8px;padding:7px 12px}.month-controls h2.is-current::after{content:'';width:9px;height:9px;padding:0;background:#ffd45c;box-shadow:0 0 0 2px rgba(255,212,92,.35)}}
+#operation-title{text-transform:uppercase}
