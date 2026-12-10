@@ -320,6 +320,7 @@ function render() {
   $('accounts-toggle').setAttribute('aria-pressed', String(viewOverride));
   $('clear-account-filter').classList.toggle('hidden', !viewing);
   $('accounts-total-label').textContent = accounts.length === 1 && state.accounts.length > 1 ? 'Solde du compte' : 'Total des comptes';
+  $('accounts-total').parentElement.classList.toggle('hidden', accounts.length <= 1); // un seul compte affiché : le total répète le solde
   $('operations-title').textContent = accounts.length === 1 && state.accounts.length > 1 ? `Opérations · ${accounts[0].name}` : 'Opérations';
 
   const sum = list => list.reduce((total, operation) => total + Number(operation.amount), 0);
