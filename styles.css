@@ -240,3 +240,36 @@ body:not(.app-locked) .auth-screen{display:none}
 .month-controls h2{white-space:nowrap}
 @media(max-width:480px){.month-controls h2.is-current{gap:8px;padding:7px 12px}.month-controls h2.is-current::after{content:'';width:9px;height:9px;padding:0;background:#ffd45c;box-shadow:0 0 0 2px rgba(255,212,92,.35)}}
 #operation-title{text-transform:uppercase}
+
+/* Un seul bloc « comptes + activité du mois », compact */
+.content-grid{grid-template-columns:1fr}
+.combined-panel .panel-heading{margin-bottom:6px;align-items:center;gap:8px}
+.combined-panel .eyebrow{margin:0}
+.combined-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:start}
+.combined-panel .total-row{margin-top:6px}
+.activity-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.activity-head .eyebrow{margin:0}
+.activity-head .activity-badge{padding:5px 12px;font-size:11px}
+.activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.activity-cell{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'sym label' 'amount amount';align-items:center;gap:4px 8px;background:#f6f8f5;border-radius:12px;padding:10px}
+.activity-cell .activity-symbol{grid-area:sym;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px}
+.activity-cell .activity-label{grid-area:label;font-size:11px;color:#6d776f;line-height:1.2}
+.activity-cell strong{grid-area:amount;font:700 14px Manrope,sans-serif;letter-spacing:-.3px;white-space:nowrap}
+.combined-activity .activity-note{margin:10px 0 0;font-size:11px;line-height:1.45;color:#8a948b}
+@media(max-width:1050px){.combined-body{grid-template-columns:1fr;gap:14px}}
+@media(max-width:700px){
+ .combined-panel{padding:14px 16px}
+ .combined-panel .account-row{padding:8px 0;gap:10px}
+ .combined-panel .account-avatar{width:36px;height:36px;font-size:15px;border-radius:11px}
+ .combined-panel .account-meta strong{font-size:14px}
+ .combined-panel .account-meta span{font-size:11px}
+ .combined-panel .account-balance{font-size:15px}
+ .combined-body{gap:10px}
+ .combined-activity{padding-top:4px}
+ .activity-grid{gap:6px}
+ .activity-cell{padding:8px;gap:3px 6px}
+ .activity-cell .activity-symbol{width:22px;height:22px;font-size:11px}
+ .activity-cell .activity-label{font-size:10px}
+ .activity-cell strong{font-size:12.5px}
+ .activity-long,.combined-activity .activity-note{display:none}
+}
