@@ -273,3 +273,11 @@ body:not(.app-locked) .auth-screen{display:none}
  .activity-cell strong{font-size:12.5px}
  .activity-long,.combined-activity .activity-note{display:none}
 }
+
+/* Liste des opérations : libellé et montant un peu plus grands */
+.transaction-name strong{font-size:14px;font-weight:600}
+.transaction-name span{font-size:11.5px}
+.transaction-amount{font-size:15px}
+@media(max-width:700px){.transaction-name strong{font-size:13.5px}.transaction-name span{font-size:11px}.transaction-amount{font-size:14px}}
+@media(max-width:390px){.transaction-name strong{font-size:13px}.transaction-amount{font-size:13.5px}}
+@media(max-width:700px){.transaction-name strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}}
