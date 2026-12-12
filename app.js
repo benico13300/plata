@@ -427,8 +427,9 @@ function openOperationDialog(operation) {
   $('series-field').classList.add('hidden');
   $('operation-dialog-title').textContent = operation ? 'Modifier l’opération' : 'Nouvelle opération';
   $('operation-submit').textContent = 'Enregistrer';
+  $('operation-submit-next').classList.toggle('hidden', Boolean(operation)); // saisie à la chaîne : nouvelles opérations seulement
   renderPlaceOptions('');
-  $('operation-dialog').showModal();
+  if (!$('operation-dialog').open) $('operation-dialog').showModal();
   updateTypeFields();
   if (!operation) return;
   $('operation-type').value = operation.type;
@@ -457,6 +458,7 @@ function submitOperation(event) {
   const type = $('operation-type').value;
   const internal = isInternal({ type });
   const editing = editingOperationId ? state.operations.find(operation => operation.id === editingOperationId) : null;
+  const addAnother = !editing && Boolean(event.submitter) && event.submitter.id === 'operation-submit-next';
   const recurring = !editing && $('operation-recurring').checked;
   const count = recurring ? Number($('operation-occurrences').value) : 1;
   const date = $('operation-date').value;
@@ -499,8 +501,26 @@ function submitOperation(event) {
   }
   editingOperationId = null;
   saveState();
+  if (addAnother) {
+    render();
+    restartOperationEntry({ type, sourceId, destinationId, date, realized: $('operation-realized').checked }, `${common.title || TYPE_INFO[type].label} · ${money(amount)}`);
+    return;
+  }
   $('operation-dialog').close();
   render();
+}
+// Saisie à la chaîne : la fenêtre reste ouverte sur un formulaire neuf ; on garde le type, le compte, la date et le statut « réalisée ».
+function restartOperationEntry(keep, savedLabel) {
+  openOperationDialog();
+  $('operation-type').value = keep.type;
+  updateTypeFields();
+  $('source-account').value = keep.sourceId;
+  if (keep.destinationId) $('destination-account').value = keep.destinationId;
+  $('operation-date').value = keep.date;
+  $('operation-realized').checked = keep.realized;
+  $('type-hint').textContent = `✓ Enregistré : ${savedLabel}. Saisissez l’opération suivante.`;
+  $('operation-dialog').scrollTop = 0;
+  $('operation-amount').focus();
 }
 function deleteOperation(operationId) {
   const operation = state.operations.find(item => item.id === operationId);
