@@ -568,7 +568,7 @@ function renderAdmin() {
   $('admin-default-account').innerHTML = '<option value="">Tous les comptes</option>' + state.accounts.map(account => `<option value="${escapeHTML(account.id)}">${escapeHTML(account.name)}</option>`).join('');
   $('admin-default-account').value = current;
 
-  $('admin-account-list').innerHTML = state.accounts.map(account => `<li><span><strong>${escapeHTML(account.name)}</strong><br><small>${escapeHTML(account.kind || 'Autre compte')} · ${money(Number(account.balance) || 0)}</small></span><span class="admin-row-actions"><button type="button" data-edit-account="${escapeHTML(account.id)}" aria-label="Modifier le compte ${escapeHTML(account.name)}">Modifier</button></span></li>`).join('');
+  $('admin-account-list').innerHTML = state.accounts.map(account => `<li data-account-id="${escapeHTML(account.id)}"><button type="button" class="drag-handle" data-drag-account="${escapeHTML(account.id)}" aria-label="Déplacer le compte ${escapeHTML(account.name)} (glisser, ou flèches haut/bas du clavier)" title="Glisser pour changer l’ordre">⋮⋮</button><span class="account-info"><strong>${escapeHTML(account.name)}</strong><br><small>${escapeHTML(account.kind || 'Autre compte')} · ${money(Number(account.balance) || 0)}</small></span><span class="admin-row-actions"><button type="button" data-edit-account="${escapeHTML(account.id)}" aria-label="Modifier le compte ${escapeHTML(account.name)}">Modifier</button></span></li>`).join('');
 
   categoriesAdmin.render();
   placesAdmin.render();
@@ -708,6 +708,59 @@ $('admin-account-list').addEventListener('click', event => {
   const edit = event.target.closest('[data-edit-account]');
   if (edit) openEditAccount(edit.dataset.editAccount);
 });
+
+// Administration : changer l'ordre des comptes en faisant glisser la poignée (souris, doigt ou flèches du clavier).
+function moveAccount(id, targetIndex) {
+  const from = state.accounts.findIndex(account => account.id === id);
+  const to = Math.max(0, Math.min(state.accounts.length - 1, targetIndex));
+  if (from < 0 || from === to) return false;
+  const [account] = state.accounts.splice(from, 1);
+  state.accounts.splice(to, 0, account);
+  return true;
+}
+(function setupAccountDrag() {
+  const list = $('admin-account-list');
+  let drag = null;
+  list.addEventListener('pointerdown', event => {
+    const handle = event.target.closest('[data-drag-account]');
+    if (!handle || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const row = handle.closest('li');
+    event.preventDefault();
+    handle.setPointerCapture?.(event.pointerId);
+    drag = { id: handle.dataset.dragAccount, row, handle, pointerId: event.pointerId };
+    row.classList.add('dragging');
+  });
+  list.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const rows = [...list.querySelectorAll('li')];
+    // La ligne survolée (hors ligne tenue) détermine la nouvelle position.
+    const over = rows.find(row => row !== drag.row && event.clientY >= row.getBoundingClientRect().top && event.clientY <= row.getBoundingClientRect().bottom);
+    if (!over) return;
+    const index = rows.indexOf(over);
+    if (moveAccount(drag.id, index)) {
+      // On déplace la ligne dans le DOM sans tout reconstruire, pour garder la capture du doigt.
+      if (index > rows.indexOf(drag.row)) over.after(drag.row); else over.before(drag.row);
+    }
+  });
+  const finish = event => {
+    if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+    drag.row.classList.remove('dragging');
+    drag = null;
+    saveState(); render();
+  };
+  list.addEventListener('pointerup', finish);
+  list.addEventListener('pointercancel', finish);
+  list.addEventListener('keydown', event => {
+    const handle = event.target.closest('[data-drag-account]');
+    if (!handle || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    const id = handle.dataset.dragAccount;
+    const index = state.accounts.findIndex(account => account.id === id);
+    if (!moveAccount(id, index + (event.key === 'ArrowUp' ? -1 : 1))) return;
+    saveState(); render();
+    list.querySelector(`[data-drag-account="${CSS.escape(id)}"]`)?.focus();
+  });
+})();
 
 // Administration : listes modifiables (catégories, lieux) — ajouter, modifier, supprimer.
 function createListAdmin(cfg) {
