@@ -223,6 +223,16 @@ function stopSync() {
 
 /* ---------- Règles de calcul ---------- */
 function isInternal(operation) { return operation.type === 'transfer' || operation.type === 'savings'; }
+// Sens d'une opération vu depuis le compte affiché : 'in' (entrée d'argent), 'out' (sortie) ou 'neutral'
+// (virement/épargne quand tous les comptes sont affichés : l'argent change de poche sans modifier le total).
+function flowOf(operation) {
+  if (!isInternal(operation)) return operation.type === 'income' ? 'in' : 'out';
+  const accountId = selectedAccountId();
+  if (!accountId || operation.accountId === operation.destinationAccountId) return 'neutral';
+  if (operation.destinationAccountId === accountId) return 'in';
+  if (operation.accountId === accountId) return 'out';
+  return 'neutral';
+}
 function accountName(id) { return state.accounts.find(account => account.id === id)?.name || 'Compte supprimé'; }
 function touchesAccount(operation, accountId) {
   return operation.accountId === accountId || (isInternal(operation) && operation.destinationAccountId === accountId);
@@ -295,9 +305,9 @@ function render() {
   $('filter-summary').classList.toggle('hidden', !filtering);
   if (filtering) {
     // Total des opérations affichées : entrées − sorties ; les virements/épargne ne comptent que s'ils sont seuls.
-    const real = shown.filter(operation => !isInternal(operation));
-    const net = real.reduce((total, operation) => total + (operation.type === 'income' ? 1 : -1) * Number(operation.amount), 0);
-    const moved = shown.filter(isInternal).reduce((total, operation) => total + Number(operation.amount), 0);
+    const real = shown.filter(operation => flowOf(operation) !== 'neutral');
+    const net = real.reduce((total, operation) => total + (flowOf(operation) === 'in' ? 1 : -1) * Number(operation.amount), 0);
+    const moved = shown.filter(operation => flowOf(operation) === 'neutral').reduce((total, operation) => total + Number(operation.amount), 0);
     const totalText = real.length ? `solde ${net > 0 ? '+' : ''}${money(net)}` : shown.length ? `${money(moved)} déplacés` : '';
     $('filter-summary-text').textContent = `${searching ? `Recherche « ${$('operation-search').value.trim()} » (tous les mois) : ` : ''}${shown.length} opération${shown.length > 1 ? 's' : ''} affichée${shown.length > 1 ? 's' : ''} sur ${listed.length}${totalText ? ` · ${totalText}` : ''}`;
   }
@@ -310,7 +320,7 @@ function render() {
   $('accounts-total').textContent = money(actual);
 
   const upcoming = monthOperations.filter(operation => operation.status !== 'realized');
-  $('upcoming-total').textContent = money(upcoming.reduce((total, operation) => total + (isInternal(operation) ? 0 : (operation.type === 'income' ? 1 : -1) * Number(operation.amount)), 0));
+  $('upcoming-total').textContent = money(upcoming.reduce((total, operation) => total + (flowOf(operation) === 'neutral' ? 0 : (flowOf(operation) === 'in' ? 1 : -1) * Number(operation.amount)), 0));
   $('upcoming-count').textContent = upcoming.length ? `${upcoming.length} opération${upcoming.length > 1 ? 's' : ''} prévue${upcoming.length > 1 ? 's' : ''}` : 'Aucune opération prévue';
 
   // Quand tous les comptes sont affichés, un clic sur un compte ne garde que celui-ci.
@@ -324,19 +334,21 @@ function render() {
   $('operations-title').textContent = accounts.length === 1 && state.accounts.length > 1 ? `Opérations · ${accounts[0].name}` : 'Opérations';
 
   const sum = list => list.reduce((total, operation) => total + Number(operation.amount), 0);
-  $('month-income').textContent = money(sum(monthOperations.filter(operation => operation.type === 'income')));
-  $('month-expenses').textContent = money(sum(monthOperations.filter(operation => !isInternal(operation) && operation.type !== 'income')));
+  // Un compte affiché seul compte aussi l'épargne/les virements reçus (entrées) ou envoyés (sorties).
+  $('month-income').textContent = money(sum(monthOperations.filter(operation => flowOf(operation) === 'in')));
+  $('month-expenses').textContent = money(sum(monthOperations.filter(operation => flowOf(operation) === 'out')));
   $('month-transfers').textContent = money(sum(monthOperations.filter(isInternal)));
   $('activity-count').textContent = `${monthOperations.length} opération${monthOperations.length === 1 ? '' : 's'}`;
 
   $('transactions-list').innerHTML = shown.map(operation => {
     const info = TYPE_INFO[operation.type] || TYPE_INFO.card;
-    const prefix = operation.type === 'income' ? '+' : isInternal(operation) ? '⇄ ' : '−';
+    const flow = flowOf(operation);
+    const prefix = flow === 'in' ? '+' : flow === 'out' ? '−' : '⇄ ';
     const destination = isInternal(operation) ? ` → ${operation.destinationAccountId ? accountName(operation.destinationAccountId) : 'destination à définir'}` : '';
     const place = operation.place ? ` · 📍 ${operation.place}` : '';
     const id = escapeHTML(operation.id);
     const title = escapeHTML(operation.title);
-    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${escapeHTML(accountName(operation.accountId))}${escapeHTML(destination)}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${operation.type === 'income' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
+    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${escapeHTML(accountName(operation.accountId))}${escapeHTML(destination)}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${flow === 'in' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
   }).join('');
   const filteredOut = listed.length > 0 && shown.length === 0;
   $('empty-title').textContent = filteredOut || searching ? 'Aucune opération ne correspond' : 'Rien à afficher pour le moment';
