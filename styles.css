@@ -289,3 +289,7 @@ body:not(.app-locked) .auth-screen{display:none}
 #admin-account-list .account-info{flex:1;min-width:0}
 #admin-account-list li.dragging{background:#f3f8f1;border-color:var(--green);box-shadow:0 6px 18px rgba(30,60,30,.18);position:relative;z-index:2}
 #admin-account-list li.dragging .drag-handle{cursor:grabbing;color:var(--green)}
+
+/* Étape 26 : bloc comptes/activité plus bas de hauteur, les deux colonnes démarrent en haut */
+.combined-panel .combined-accounts .panel-heading{margin:0 0 4px}
+@media(min-width:1051px){.combined-panel .activity-head{min-height:30px;margin-bottom:8px}.combined-panel .activity-note{margin-top:8px}}
