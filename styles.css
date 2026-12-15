@@ -297,3 +297,7 @@ body:not(.app-locked) .auth-screen{display:none}
 /* Étape 27 : bloc encore plus compact (note retirée, marges haut/bas réduites) */
 .combined-panel{padding-top:13px;padding-bottom:13px}
 @media(max-width:700px){.combined-panel{padding-top:11px;padding-bottom:11px}}
+
+/* Étape 28 : montant des entrées d'argent dans un cadre vert pour mieux ressortir */
+.transaction-amount.positive{justify-self:end;white-space:nowrap;padding:3px 8px;border-radius:8px;background:#d6edde;color:#17613a;font-weight:700}
+@media(max-width:700px){.transaction-amount.positive{padding:2px 7px;border-radius:7px}}
