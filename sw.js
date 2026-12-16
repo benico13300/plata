@@ -2,8 +2,8 @@
 // Windows (enregistré avec ?offline=1) : l'application s'ouvre sans réseau grâce au cache de l'interface.
 // Téléphone : aucun cache, l'application exige une connexion (les données ne sont pas conservées sur l'appareil).
 const OFFLINE = new URL(self.location.href).searchParams.get('offline') === '1';
-const CACHE_NAME = 'plata-shell-v37';
-const APP_SHELL = ['./', './index.html', './styles.css', './dark.css', './app.js', './cloud.bundle.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './logo.svg'];
+const CACHE_NAME = 'plata-shell-v38';
+const APP_SHELL = ['./', './index.html', './styles.css', './dark.css', './app.js', './cloud.bundle.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './logo.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((OFFLINE ? caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })))) : Promise.resolve()).then(() => self.skipWaiting()));
