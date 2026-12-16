@@ -301,3 +301,11 @@ body:not(.app-locked) .auth-screen{display:none}
 /* Étape 28 : montant des entrées d'argent dans un cadre vert pour mieux ressortir */
 .transaction-amount.positive{justify-self:end;white-space:nowrap;padding:3px 8px;border-radius:8px;background:#d6edde;color:#17613a;font-weight:700}
 @media(max-width:700px){.transaction-amount.positive{padding:2px 7px;border-radius:7px}}
+
+/* Étape 29 : bouton Mode sombre / clair */
+.theme-toggle{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;color:#4c584e;cursor:pointer}
+.theme-toggle:hover{color:var(--green-dark);border-color:var(--green)}
+.theme-toggle svg{flex:none;width:18px;height:18px}
+.theme-toggle .icon-sun,html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+@media(max-width:700px){.theme-label{display:none}.theme-toggle{padding:9px 11px}.theme-toggle svg{width:24px;height:24px}}
