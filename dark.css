@@ -193,3 +193,4 @@ html[data-theme="dark"] .summary-primary .card-heading,html[data-theme="dark"] .
 html[data-theme="dark"] .bar.previous,html[data-theme="dark"] .legend-dot.previous{background:#5d6860}
 html[data-theme="dark"] .button-secondary{background:#272e29;color:#dde5de}
 html[data-theme="dark"] .button-secondary:hover{background:#313a33}
+html[data-theme="dark"] .transaction-amount.positive{background:#2e8b5e;color:#fff}
