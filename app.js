@@ -1035,6 +1035,22 @@ $('faceid-later').addEventListener('click', () => {
   try { sessionStorage.setItem(FACEID_LATER_KEY, '1'); } catch (error) { /* stockage indisponible */ }
   refreshFaceIdUi();
 });
+// Mode sombre : choix mémorisé sur cet appareil (localStorage), appliqué très tôt par un petit script dans index.html.
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101411' : '#f6f7f4');
+  const toggle = $('theme-toggle');
+  toggle.setAttribute('aria-pressed', String(dark));
+  const label = dark ? 'Revenir au mode clair' : 'Activer le mode sombre';
+  toggle.title = label; toggle.setAttribute('aria-label', label);
+  toggle.querySelector('.theme-label').textContent = dark ? 'Mode clair' : 'Mode sombre';
+}
+applyTheme((() => { try { return localStorage.getItem('plata.theme') === 'dark'; } catch { return false; } })());
+$('theme-toggle').addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+  applyTheme(dark);
+  try { localStorage.setItem('plata.theme', dark ? 'dark' : 'light'); } catch { /* stockage indisponible : le choix vaut pour cette session */ }
+});
 $('sign-out').addEventListener('click', () => {
   if (confirm('Se déconnecter de Plata ?')) cloud.signOut();
 });

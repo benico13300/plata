@@ -1,0 +1,5 @@
+html[data-theme="dark"]{color-scheme:dark;--green:#2f7d57;--green-dark:#256a49;--green-text:#6cc795;--muted:#9aa59c;--line:#2a322c;--panel:#1d221e;--soft:#171c18;background:#101411;color:#e3e9e4}
+html[data-theme="dark"] .summary-primary .card-heading,html[data-theme="dark"] .summary-primary p{color:#d8e6dc}
+html[data-theme="dark"] .bar.previous,html[data-theme="dark"] .legend-dot.previous{background:#5d6860}
+html[data-theme="dark"] .button-secondary{background:#272e29;color:#dde5de}
+html[data-theme="dark"] .button-secondary:hover{background:#313a33}
