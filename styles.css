@@ -309,3 +309,11 @@ body:not(.app-locked) .auth-screen{display:none}
 .theme-toggle .icon-sun,html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
 html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
 @media(max-width:700px){.theme-label{display:none}.theme-toggle{padding:9px 11px}.theme-toggle svg{width:24px;height:24px}}
+
+/* Étape 34 : rappel de sauvegarde */
+.backup-last{margin:2px 0 12px;font-size:13px;color:#5a665c}
+.backup-last.is-old{color:#b3261e;font-weight:600}
+#backup-dialog p{margin:0 0 16px;line-height:1.5}
+#backup-dialog .dialog-actions{margin-top:4px}
+.flash-card{animation:flashCard 2.6s ease-out}
+@keyframes flashCard{0%,60%{box-shadow:0 0 0 4px var(--green)}100%{box-shadow:0 0 0 4px transparent}}
