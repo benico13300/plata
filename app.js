@@ -7,6 +7,9 @@
 
 /* ---------- Constantes ---------- */
 const LEGACY_KEY = 'plata.local.v1';   // anciennes données (avant Firebase), lues une seule fois pour l'import
+// Délai du rappel de sauvegarde (en jours) : 0 = rappel désactivé. Réglage synchronisé dans le cloud.
+const BACKUP_DELAY_CHOICES = [0, 3, 7, 14, 30];
+function validBackupDays(value) { return BACKUP_DELAY_CHOICES.includes(value) ? value : 7; }
 const PREFS_KEY = 'plata.prefs.v1';    // préférences d'affichage propres à chaque appareil
 const IS_WINDOWS = /Windows/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent);
 const ACCOUNT_SEEDS = [
@@ -49,7 +52,7 @@ function addMonths(dateString, count) {
 const cloud = window.PlataCloud;
 function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (error) { return {}; } }
 function emptyState() {
-  return { accounts: [], operations: [], categories: [...DEFAULT_CATEGORIES], places: [], placesFormatted: false, adminDefaultAccountId: loadPrefs().adminDefaultAccountId || '', lastBackupAt: loadPrefs().lastBackupAt || '' };
+  return { accounts: [], operations: [], categories: [...DEFAULT_CATEGORIES], places: [], placesFormatted: false, adminDefaultAccountId: loadPrefs().adminDefaultAccountId || '', lastBackupAt: loadPrefs().lastBackupAt || '', backupReminderDays: validBackupDays(loadPrefs().backupReminderDays) };
 }
 let state = emptyState();
 let displayedMonth = new Date();
@@ -67,7 +70,8 @@ function normalizeState(stored) {
     categories: Array.isArray(stored.categories) ? stored.categories.filter(c => typeof c === 'string' && c.trim()) : [...DEFAULT_CATEGORIES],
     places: Array.isArray(stored.places) ? stored.places.filter(p => typeof p === 'string' && p.trim()) : [],
     adminDefaultAccountId: typeof stored.adminDefaultAccountId === 'string' ? stored.adminDefaultAccountId : '',
-    lastBackupAt: typeof stored.lastBackupAt === 'string' ? stored.lastBackupAt : ''
+    lastBackupAt: typeof stored.lastBackupAt === 'string' ? stored.lastBackupAt : '',
+    backupReminderDays: validBackupDays(stored.backupReminderDays)
   };
   // Les anciens « types personnalisés » n'existent plus : l'opération redevient
   // une carte bancaire (dépense) ou une entrée d'argent (crédit), sa catégorie est conservée.
@@ -106,13 +110,13 @@ function stable(value) { // JSON à clés triées, pour comparer deux documents
 function clean(object) { return JSON.parse(JSON.stringify(object)); } // retire les undefined (refusés par Firestore)
 function accountDoc(account, index) { const { id, ...rest } = account; return clean({ ...rest, order: index }); }
 function operationDoc(operation) { const { id, ...rest } = operation; return clean(rest); }
-function settingsDoc() { return { categories: [...state.categories], places: [...state.places], placesFormatted: state.placesFormatted === true, defaultAccountId: state.adminDefaultAccountId || '', lastBackupAt: state.lastBackupAt || '', schemaVersion: 1 }; }
+function settingsDoc() { return { categories: [...state.categories], places: [...state.places], placesFormatted: state.placesFormatted === true, defaultAccountId: state.adminDefaultAccountId || '', lastBackupAt: state.lastBackupAt || '', backupReminderDays: validBackupDays(state.backupReminderDays), schemaVersion: 1 }; }
 // « Compte affiché au lancement » est synchronisé dans le cloud (valable sur le PC et le téléphone).
 let defaultAccountMissingInCloud = false;
 // Date de la dernière sauvegarde (JSON) : synchronisée aussi, pour ne pas rappeler la même sauvegarde sur chaque appareil.
 let lastBackupNeedsPush = false;
 
-function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ adminDefaultAccountId: state.adminDefaultAccountId || '', lastBackupAt: state.lastBackupAt || '' })); } catch (error) { /* stockage plein ou refusé */ } }
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ adminDefaultAccountId: state.adminDefaultAccountId || '', lastBackupAt: state.lastBackupAt || '', backupReminderDays: validBackupDays(state.backupReminderDays) })); } catch (error) { /* stockage plein ou refusé */ } }
 function saveState() {
   savePrefs();
   if (!sync.user || !sync.ready) return;
@@ -150,6 +154,7 @@ function applyCloudChanges(kind, changes, meta) {
       const cloudBackup = typeof change.data.lastBackupAt === 'string' ? change.data.lastBackupAt : '';
       if (cloudBackup > (state.lastBackupAt || '')) { state.lastBackupAt = cloudBackup; savePrefs(); }
       lastBackupNeedsPush = (state.lastBackupAt || '') > cloudBackup; // la sauvegarde de cet appareil est plus récente que celle du cloud
+      if (BACKUP_DELAY_CHOICES.includes(change.data.backupReminderDays)) { state.backupReminderDays = change.data.backupReminderDays; savePrefs(); }
       const cloudDoc = settingsDoc();
       cloudDoc.lastBackupAt = cloudBackup;
       if (defaultAccountMissingInCloud && state.adminDefaultAccountId) delete cloudDoc.defaultAccountId; // l'écart avec le cloud déclenchera l'envoi
@@ -858,7 +863,7 @@ function showAuth(message, { canSignIn = false, locked = false } = {}) {
   $('faceid-leave').classList.toggle('hidden', !locked);
 }
 /* ---------- Rappel de sauvegarde ---------- */
-const BACKUP_REMINDER_DAYS = 7;     // rappel si la dernière sauvegarde (JSON) a plus de 7 jours, ou n'existe pas
+// Délai du rappel : state.backupReminderDays (réglable dans l'admin, 7 jours par défaut, 0 = désactivé)
 const BACKUP_SNOOZE_HOURS = 24;     // « Plus tard » : pas de nouveau rappel avant 24 h (sur cet appareil)
 const BACKUP_SNOOZE_KEY = 'plata.backupSnooze';
 function backupAgeDays() {
@@ -874,12 +879,16 @@ function renderBackupInfo() {
   const info = $('backup-last');
   info.textContent = backupAgeText();
   const days = backupAgeDays();
-  info.classList.toggle('is-old', days === null || days >= BACKUP_REMINDER_DAYS);
+  const limit = validBackupDays(state.backupReminderDays);
+  info.classList.toggle('is-old', days === null || (limit > 0 && days >= limit));
+  $('backup-days').value = String(limit);
 }
 function backupReminderDue() {
+  const limit = validBackupDays(state.backupReminderDays);
+  if (limit === 0) return false;
   if (!state.accounts.length && !state.operations.length) return false;
   const days = backupAgeDays();
-  if (days !== null && days < BACKUP_REMINDER_DAYS) return false;
+  if (days !== null && days < limit) return false;
   let snoozedUntil = 0;
   try { snoozedUntil = Date.parse(localStorage.getItem(BACKUP_SNOOZE_KEY) || '') || 0; } catch (error) { /* ignoré */ }
   return Date.now() >= snoozedUntil;
@@ -898,6 +907,7 @@ function scheduleBackupReminder() {
   }, 900);
 }
 function snoozeBackupReminder() { try { localStorage.setItem(BACKUP_SNOOZE_KEY, new Date(Date.now() + BACKUP_SNOOZE_HOURS * 3600000).toISOString()); } catch (error) { /* ignoré */ } }
+$('backup-days').addEventListener('change', event => { state.backupReminderDays = validBackupDays(Number(event.target.value)); saveState(); renderBackupInfo(); });
 $('backup-dialog').addEventListener('close', snoozeBackupReminder);
 $('backup-later').addEventListener('click', () => $('backup-dialog').close());
 $('backup-close').addEventListener('click', () => $('backup-dialog').close());
