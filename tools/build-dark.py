@@ -180,6 +180,10 @@ def convert_rules(rules):
                 selector_text = tinycss2.serialize(rule.prelude).strip()
                 if kind in ('text', 'border') and in_accent_context(selector_text):
                     decls.append(f'{d.name}:{raw}')   # posés sur un fond d'accent : valeur d'origine, ré-affirmée
+                    continue
+                if kind == 'bg' and re.fullmatch(r'var\(--green(?:-dark)?\)', raw):
+                    decls.append(f'{d.name}:{raw}')   # fond vert d'accent défini par variable : ré-affirmé pour passer devant les fonds génériques
+                    continue
                 if kind == 'text' and re.fullmatch(r'var\(--green(?:-dark)?\)', raw):
                     decls.append(f'{d.name}:var(--green-text)')
                     continue
