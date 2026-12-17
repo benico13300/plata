@@ -190,6 +190,8 @@ html[data-theme="dark"] .transaction-amount.positive{border-radius:7px}
 }
 html[data-theme="dark"] .theme-toggle{background:#202020;border-radius:20px;color:#c6cec8}
 html[data-theme="dark"] .theme-toggle:hover{color:var(--green-text)}
+html[data-theme="dark"] .backup-last{color:#bfc6c0}
+html[data-theme="dark"] .backup-last.is-old{color:#e29e9a}
 /* Retouches manuelles */
 html[data-theme="dark"]{color-scheme:dark;--green:#2f7d57;--green-dark:#256a49;--green-text:#6cc795;--muted:#9aa59c;--line:#2a322c;--panel:#1d221e;--soft:#171c18;background:#101411;color:#e3e9e4}
 html[data-theme="dark"] .summary-primary .card-heading,html[data-theme="dark"] .summary-primary p{color:#d8e6dc}
@@ -197,3 +199,7 @@ html[data-theme="dark"] .bar.previous,html[data-theme="dark"] .legend-dot.previo
 html[data-theme="dark"] .button-secondary{background:#272e29;color:#dde5de}
 html[data-theme="dark"] .button-secondary:hover{background:#313a33}
 html[data-theme="dark"] .transaction-amount.positive{background:#2e8b5e;color:#fff}
+html[data-theme="dark"] .backup-last.is-old{color:#ff9a8f}
+html[data-theme="dark"] .transaction-row.row-yellow,html[data-theme="dark"] .series-card.row-yellow{background:#4b4114;box-shadow:inset 4px 0 0 #e8bf3b}
+html[data-theme="dark"] .transaction-row.row-blue,html[data-theme="dark"] .series-card.row-blue{background:#17406b;box-shadow:inset 4px 0 0 #5ba6f0}
+html[data-theme="dark"] .transaction-row.row-red,html[data-theme="dark"] .series-card.row-red{background:#5a2420;box-shadow:inset 4px 0 0 #ee6a5e}

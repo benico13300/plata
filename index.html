@@ -7,20 +7,20 @@
   <meta name="description" content="Suivez vos comptes et vos opérations mois par mois.">
   <title>Plata — Tableau de bord</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon-192.png?v=40" type="image/png">
+  <link rel="icon" href="./icon-192.png?v=41" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Plata">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script>(function(){try{if(localStorage.getItem('plata.theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');document.querySelector('meta[name="theme-color"]').setAttribute('content','#101411')}}catch(e){}})()</script>
-  <link rel="stylesheet" href="./styles.css?v=40">
-  <link rel="stylesheet" href="./dark.css?v=40">
+  <link rel="stylesheet" href="./styles.css?v=41">
+  <link rel="stylesheet" href="./dark.css?v=41">
 </head>
 <body class="app-locked">
   <div class="auth-screen" id="auth-screen">
     <div class="auth-card">
-      <img class="auth-logo" src="./logo.png?v=40" alt="Plata" width="132" height="132">
+      <img class="auth-logo" src="./logo.png?v=41" alt="Plata" width="132" height="132">
       <p class="eyebrow">VOTRE ARGENT, EN UN COUP D’ŒIL</p>
       <p id="auth-message" class="auth-message">Chargement…</p>
       <button class="button button-primary hidden" id="sign-in" type="button">Se connecter avec Google</button>
@@ -31,7 +31,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigation principale">
-      <a class="brand" href="./" aria-label="Plata, accueil" title="Plata"><img class="brand-emblem" src="./logo.png?v=40" alt="" width="72" height="72"></a>
+      <a class="brand" href="./" aria-label="Plata, accueil" title="Plata"><img class="brand-emblem" src="./logo.png?v=41" alt="" width="72" height="72"></a>
       <div class="side-label">ESPACE PERSONNEL</div>
       <a class="nav-link active" id="nav-dashboard" href="#dashboard" title="Tableau de bord" aria-label="Tableau de bord"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="nav-label">Tableau de bord</span></a>
       <a class="nav-link" href="#operations" title="Opérations" aria-label="Opérations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span><span class="nav-label">Opérations</span></a>
@@ -105,11 +105,12 @@
             <p class="admin-note" id="faceid-note"></p>
             <div class="dialog-actions admin-actions"><button class="button button-secondary" id="faceid-toggle" type="button">Activer Face ID</button></div>
           </section>
-          <section class="admin-card">
+          <section class="admin-card" id="backup-card">
             <p class="eyebrow">COMPTE ET SAUVEGARDE</p><h2>Synchronisation et sauvegarde</h2>
             <p>Connecté en tant que <strong id="admin-user">—</strong></p>
             <p><span class="sync-line" id="admin-sync-status" data-level="off"><span class="sync-dot"></span><span class="sync-text">Non connecté</span></span></p>
             <p class="admin-note">Exportez régulièrement une sauvegarde : le fichier JSON contient tout (comptes, opérations, catégories, lieux) et peut être restauré ici. Le CSV s’ouvre dans Excel.</p>
+            <p class="backup-last" id="backup-last"></p>
             <div class="dialog-actions admin-actions"><button class="button button-primary" id="export-json" type="button">Exporter la sauvegarde (JSON)</button><button class="button button-secondary" id="export-csv" type="button">Exporter les opérations (CSV)</button><button class="button button-secondary" id="import-json" type="button">Restaurer une sauvegarde…</button></div>
             <input type="file" id="import-file" accept="application/json,.json" hidden>
           </section>
@@ -146,6 +147,7 @@
     </main>
   </div>
 
+  <dialog id="backup-dialog" class="operation-dialog compact-dialog"><div class="dialog-heading"><div><p class="eyebrow">RAPPEL</p><h2>Pensez à sauvegarder vos données</h2></div><button class="icon-button close-button" type="button" id="backup-close" aria-label="Fermer">×</button></div><p id="backup-dialog-text"></p><div class="dialog-actions"><button class="button button-secondary" id="backup-later" type="button">Plus tard</button><button class="button button-primary" id="backup-go" type="button" autofocus>Aller à la sauvegarde</button></div></dialog>
   <dialog id="operation-dialog" class="operation-dialog"><form id="operation-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">VOTRE BUDGET</p><h2 id="operation-dialog-title">Nouvelle opération</h2></div><button class="icon-button close-button" type="button" id="close-dialog" aria-label="Fermer">×</button></div><div class="form-grid">
     <label class="field field-wide">Type<select id="operation-type" required><option value="card">Carte bancaire</option><option value="income">Entrée d’argent</option><option value="direct-debit">Prélèvement</option><option value="withdrawal">Retrait</option><option value="check">Chèque</option><option value="transfer">Virement</option><option value="savings">Épargne</option></select></label>
     <label class="field">Montant (€)<input id="operation-amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></label><label class="field">Date<input id="operation-date" type="date" required></label><label class="field" id="source-account-field">Compte<select id="source-account" required></select></label><label class="field hidden" id="destination-account-field">Compte destinataire<select id="destination-account"></select></label><label class="field" id="category-field">Catégorie<select id="operation-category"></select></label><label class="field" id="place-field">Lieu<select id="operation-place"></select></label><label class="field field-wide hidden" id="place-other-field">Nom du lieu<input id="operation-place-other" type="text" maxlength="60" placeholder="Saisir un nouveau lieu"></label><label class="field field-wide check-field hidden" id="place-save-field"><input id="operation-place-save" type="checkbox" checked><span>Ajouter ce lieu à la liste</span></label><label class="field field-wide">Libellé<input id="operation-title" type="text" maxlength="80" placeholder="Ex. Assurance habitation" required autocapitalize="characters" spellcheck="false"></label><fieldset class="field field-wide color-field"><legend>Couleur de la ligne</legend><div class="color-choices"><label class="color-choice"><input type="radio" name="operation-color" value="" checked><span class="swatch swatch-none"></span>Aucune</label><label class="color-choice"><input type="radio" name="operation-color" value="red"><span class="swatch swatch-red"></span>Rouge pâle</label><label class="color-choice"><input type="radio" name="operation-color" value="yellow"><span class="swatch swatch-yellow"></span>Jaune pâle</label><label class="color-choice"><input type="radio" name="operation-color" value="blue"><span class="swatch swatch-blue"></span>Bleu pâle</label></div></fieldset><label class="field field-wide check-field" id="recurring-field"><input id="operation-recurring" type="checkbox"><span>Créer plusieurs occurrences mensuelles identiques</span></label><label class="field hidden" id="occurrences-field">Nombre de prélèvements<input id="operation-occurrences" type="number" min="2" max="120" value="10"></label><label class="field field-wide check-field hidden" id="series-field"><input id="operation-apply-series" type="checkbox"><span id="series-label">Appliquer aussi aux occurrences suivantes de la série</span></label><label class="field field-wide check-field reimbursable-field" id="reimbursable-field"><input id="operation-reimbursable" type="checkbox"><span>🧾 Frais remboursable <small>(à reporter sur une note de frais)</small></span></label><label class="field field-wide check-field"><input id="operation-realized" type="checkbox"><span>Cette opération est déjà réalisée</span></label>
@@ -168,7 +170,7 @@
 
   <dialog id="edit-account-dialog" class="operation-dialog compact-dialog"><form id="edit-account-form" method="dialog"><input id="edit-account-id" type="hidden"><div class="dialog-heading"><div><p class="eyebrow">VOS COMPTES</p><h2>Modifier le compte</h2></div><button class="icon-button close-button" type="button" id="close-edit-account" aria-label="Fermer">×</button></div><div class="form-grid"><label class="field field-wide">Nom du compte<input id="edit-account-name" type="text" maxlength="50" required></label><label class="field field-wide">Type<select id="edit-account-kind"><option value="Compte courant">Compte courant</option><option value="Épargne">Épargne</option><option value="Autre compte">Autre compte</option></select></label></div><div class="dialog-actions"><button class="button button-secondary" type="button" id="cancel-edit-account">Annuler</button><button class="button button-primary" type="submit">Enregistrer</button></div></form></dialog>
 
-  <script src="./cloud.bundle.js?v=40" defer></script>
-  <script src="./app.js?v=40" defer></script>
+  <script src="./cloud.bundle.js?v=41" defer></script>
+  <script src="./app.js?v=41" defer></script>
 </body>
 </html>
