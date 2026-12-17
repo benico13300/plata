@@ -8,15 +8,16 @@ html[data-theme="dark"] .sidebar-bottom{color:#b9c0ba}
 html[data-theme="dark"] .sidebar-bottom small{color:#9da49e}
 html[data-theme="dark"] .local-dot{background:#437d5a;border-radius:50%}
 html[data-theme="dark"] .button{border:0;border-radius:8px}
-html[data-theme="dark"] .button-primary{color:#fff;color:#ffffff}
+html[data-theme="dark"] .button-primary{background:var(--green);color:#fff}
+html[data-theme="dark"] .button-primary:hover{background:var(--green-dark)}
 html[data-theme="dark"] .button-secondary{background:#131512;color:#cfd9d1}
 html[data-theme="dark"] .button-secondary:hover{background:#0e110e}
 html[data-theme="dark"] .icon-button{background:#202020;border-radius:8px;color:#c9d0ca}
 html[data-theme="dark"] .text-button{border:0;background:transparent;color:var(--green-text)}
 html[data-theme="dark"] .summary-card, html[data-theme="dark"] .panel{border:1px solid #3c4635;border-radius:12px}
-html[data-theme="dark"] .summary-primary{color:#fff;color:#ffffff;border-color:var(--green)}
+html[data-theme="dark"] .summary-primary{background:var(--green);color:#fff;border-color:var(--green)}
 html[data-theme="dark"] .card-heading{color:#b4b9b5}
-html[data-theme="dark"] .summary-primary .card-heading, html[data-theme="dark"] .summary-primary p{color:#d8e6dc;color:#619871}
+html[data-theme="dark"] .summary-primary .card-heading, html[data-theme="dark"] .summary-primary p{color:#d8e6dc}
 html[data-theme="dark"] .summary-icon{border-radius:8px;background:rgba(255,255,255,0.09);color:#ffffff}
 html[data-theme="dark"] .summary-icon.soft{background:#121712;color:var(--green-text)}
 html[data-theme="dark"] .summary-card p{color:#9da49e}
@@ -83,8 +84,8 @@ html[data-theme="dark"] .account-filter-chip:hover{background:#0c120e}
 html[data-theme="dark"] .type-chip{border:1px solid #3f4d3d;background:#202020;color:#c6cec8;border-radius:20px}
 html[data-theme="dark"] .type-chip:hover{background:#131913}
 html[data-theme="dark"] .type-chip .chip-count{color:#a5ada6}
-html[data-theme="dark"] .type-chip.is-active{border-color:var(--green);color:#fff;color:#ffffff}
-html[data-theme="dark"] .type-chip.is-active .chip-count{color:#d8e6dc;color:#619871}
+html[data-theme="dark"] .type-chip.is-active{background:var(--green);border-color:var(--green);color:#fff}
+html[data-theme="dark"] .type-chip.is-active .chip-count{color:#d8e6dc}
 html[data-theme="dark"] .filter-summary{background:#131913;border-radius:9px;color:#c6cec8}
 html[data-theme="dark"] .auth-screen{background:#171914}
 html[data-theme="dark"] .auth-card{background:#202020;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,0.28)}
@@ -127,14 +128,16 @@ html[data-theme="dark"] .stats-delta.up{color:#df9891}
 html[data-theme="dark"] .stats-delta.down{color:#b9ebce}
 html[data-theme="dark"] .stats-delta.same, html[data-theme="dark"] .stats-delta.new{color:#a5ada6}
 html[data-theme="dark"] .bar-line .bar{border-radius:5px}
+html[data-theme="dark"] .bar.current{background:var(--green)}
 html[data-theme="dark"] .bar.previous{background:#0b0d0b}
 html[data-theme="dark"] .bar-line em{color:#c0c7c1}
 html[data-theme="dark"] .stats-legend{color:#aeb4b0}
 html[data-theme="dark"] .legend-dot{border-radius:50%}
+html[data-theme="dark"] .legend-dot.current{background:var(--green)}
 html[data-theme="dark"] .legend-dot.previous{background:#0b0d0b}
 html[data-theme="dark"] .planned-chip{border:1px solid #6f5936;background:#272014;color:#e7cbac;border-radius:20px}
 html[data-theme="dark"] .planned-chip:hover{background:#211b11}
-html[data-theme="dark"] .planned-chip.is-active{background:#e08a1e;border-color:#e08a1e;border-color:#e08a1e;color:#fff;color:#ffffff;box-shadow:0 0 0 3px rgba(0,0,0,0.6)}
+html[data-theme="dark"] .planned-chip.is-active{background:#e08a1e;border-color:#e08a1e;color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,0.6)}
 html[data-theme="dark"] .signout-button{background:#202020;border-radius:20px;color:#b9c0ba}
 html[data-theme="dark"] .signout-button:hover{color:#e29e9a;border-color:#b3261e}
 html[data-theme="dark"] .signout-button{background:#291715;border:1.5px solid #b3261e;color:#e29e9a;box-shadow:0 1px 3px rgba(0,0,0,0.55)}
@@ -158,15 +161,15 @@ html[data-theme="dark"] .eyebrow-toggle[aria-pressed="true"]{color:var(--green-t
 html[data-theme="dark"] .eyebrow-toggle[aria-pressed="true"] span{background:#142119;border-radius:10px}
 html[data-theme="dark"] .sidebar .nav-link .nav-icon{border-radius:50%;background:#111511;color:#b9c0ba}
 html[data-theme="dark"] .sidebar .nav-link:hover .nav-icon{background:#0d110e;color:var(--green-text)}
-html[data-theme="dark"] .sidebar .nav-link.active .nav-icon{color:#fff;color:#ffffff}
+html[data-theme="dark"] .sidebar .nav-link.active .nav-icon{background:var(--green);color:#fff}
 html[data-theme="dark"] .month-toolbar{background:#0d120f;border:1px solid #3c604a;border-radius:16px}
 html[data-theme="dark"] .month-toolbar .icon-button{background:#202020;color:var(--green-text);border-radius:12px}
-html[data-theme="dark"] .month-toolbar .icon-button:hover{color:#ffffff}
+html[data-theme="dark"] .month-toolbar .icon-button:hover{background:var(--green-dark);color:#ffffff}
 html[data-theme="dark"] .month-controls h2{border-radius:12px;background:#202020;color:var(--green-text)}
-html[data-theme="dark"] .month-controls h2.is-current{color:#fff;color:#ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.6)}
-html[data-theme="dark"] .month-controls h2.is-current::after{background:#ffd45c;color:#4a3500;color:#f2ead4;border-radius:999px;border-radius:999px}
+html[data-theme="dark"] .month-controls h2.is-current{background:var(--green-dark);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.6)}
+html[data-theme="dark"] .month-controls h2.is-current::after{background:#ffd45c;color:#4a3500;border-radius:999px}
 html[data-theme="dark"] .month-toolbar .text-button{color:var(--green-text)}
-html[data-theme="dark"] .month-toolbar .text-button.away{border:2px solid var(--green-dark);color:#fff;color:#ffffff;border-radius:12px;border-radius:12px}
+html[data-theme="dark"] .month-toolbar .text-button.away{background:var(--green-dark);border:2px solid var(--green-dark);color:#fff;border-radius:12px}
 @media (max-width:480px){
 html[data-theme="dark"] .month-controls h2.is-current::after{background:#ffd45c;box-shadow:0 0 0 2px rgba(0,0,0,0.6)}
 }
