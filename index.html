@@ -7,20 +7,20 @@
   <meta name="description" content="Suivez vos comptes et vos opérations mois par mois.">
   <title>Plata — Tableau de bord</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon-192.png?v=42" type="image/png">
+  <link rel="icon" href="./icon-192.png?v=43" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Plata">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script>(function(){try{if(localStorage.getItem('plata.theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');document.querySelector('meta[name="theme-color"]').setAttribute('content','#101411')}}catch(e){}})()</script>
-  <link rel="stylesheet" href="./styles.css?v=42">
-  <link rel="stylesheet" href="./dark.css?v=42">
+  <link rel="stylesheet" href="./styles.css?v=43">
+  <link rel="stylesheet" href="./dark.css?v=43">
 </head>
 <body class="app-locked">
   <div class="auth-screen" id="auth-screen">
     <div class="auth-card">
-      <img class="auth-logo" src="./logo.png?v=42" alt="Plata" width="132" height="132">
+      <img class="auth-logo" src="./logo.png?v=43" alt="Plata" width="132" height="132">
       <p class="eyebrow">VOTRE ARGENT, EN UN COUP D’ŒIL</p>
       <p id="auth-message" class="auth-message">Chargement…</p>
       <button class="button button-primary hidden" id="sign-in" type="button">Se connecter avec Google</button>
@@ -31,7 +31,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigation principale">
-      <a class="brand" href="./" aria-label="Plata, accueil" title="Plata"><img class="brand-emblem" src="./logo.png?v=42" alt="" width="72" height="72"></a>
+      <a class="brand" href="./" aria-label="Plata, accueil" title="Plata"><img class="brand-emblem" src="./logo.png?v=43" alt="" width="72" height="72"></a>
       <div class="side-label">ESPACE PERSONNEL</div>
       <a class="nav-link active" id="nav-dashboard" href="#dashboard" title="Tableau de bord" aria-label="Tableau de bord"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="nav-label">Tableau de bord</span></a>
       <a class="nav-link" href="#operations" title="Opérations" aria-label="Opérations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span><span class="nav-label">Opérations</span></a>
@@ -71,7 +71,7 @@
             </div>
           </section>
         </div>
-        <section class="panel transactions-panel" id="operations"><div class="panel-heading transactions-heading"><div><p class="eyebrow">SUIVI MENSUEL</p><h2 id="operations-title">Opérations</h2></div><div class="transaction-tools"><label class="search-wrap"><span class="visually-hidden">Rechercher une opération</span><input type="search" id="operation-search" placeholder="Rechercher un libellé ou un lieu…" autocomplete="off"></label><button class="planned-chip" id="planned-indicator" type="button" aria-pressed="false" title="Afficher uniquement les opérations prévues du mois"><span class="planned-icon" aria-hidden="true">◷</span><strong id="planned-count">0</strong><span id="planned-label">prévue</span></button></div></div><div id="type-filters" class="type-filters" role="group" aria-label="Filtrer par type d’opération"></div><div id="filter-summary" class="filter-summary hidden"><span id="filter-summary-text"></span><button class="text-button" id="clear-filters" type="button">Effacer les filtres</button></div><div id="transactions-list" class="transactions-list"></div><div id="empty-state" class="empty-state"><span class="empty-icon">↕</span><h3 id="empty-title">Rien à afficher pour le moment</h3><p id="empty-text">Ajoutez une opération pour commencer à suivre votre budget.</p><button class="button button-secondary" id="empty-add" type="button">＋ Ajouter une opération</button></div></section>
+        <section class="panel transactions-panel" id="operations"><div class="panel-heading transactions-heading"><div><p class="eyebrow">SUIVI MENSUEL</p><h2 id="operations-title">Opérations</h2></div><div class="transaction-tools"><label class="search-wrap"><span class="visually-hidden">Rechercher une opération</span><input type="search" id="operation-search" placeholder="Rechercher un libellé ou un lieu…" autocomplete="off"><button class="search-clear hidden" id="search-clear" type="button" aria-label="Effacer la recherche" title="Effacer la recherche">×</button></label><button class="planned-chip" id="planned-indicator" type="button" aria-pressed="false" title="Afficher uniquement les opérations prévues du mois"><span class="planned-icon" aria-hidden="true">◷</span><strong id="planned-count">0</strong><span id="planned-label">prévue</span></button></div></div><div id="type-filters" class="type-filters" role="group" aria-label="Filtrer par type d’opération"></div><div id="filter-summary" class="filter-summary hidden"><span id="filter-summary-text"></span><button class="text-button" id="clear-filters" type="button">Effacer les filtres</button></div><div id="transactions-list" class="transactions-list"></div><div id="empty-state" class="empty-state"><span class="empty-icon">↕</span><h3 id="empty-title">Rien à afficher pour le moment</h3><p id="empty-text">Ajoutez une opération pour commencer à suivre votre budget.</p><button class="button button-secondary" id="empty-add" type="button">＋ Ajouter une opération</button></div></section>
       </div>
 
       <section id="admin-page" class="admin-view" aria-labelledby="admin-title">
@@ -171,7 +171,7 @@
 
   <dialog id="edit-account-dialog" class="operation-dialog compact-dialog"><form id="edit-account-form" method="dialog"><input id="edit-account-id" type="hidden"><div class="dialog-heading"><div><p class="eyebrow">VOS COMPTES</p><h2>Modifier le compte</h2></div><button class="icon-button close-button" type="button" id="close-edit-account" aria-label="Fermer">×</button></div><div class="form-grid"><label class="field field-wide">Nom du compte<input id="edit-account-name" type="text" maxlength="50" required></label><label class="field field-wide">Type<select id="edit-account-kind"><option value="Compte courant">Compte courant</option><option value="Épargne">Épargne</option><option value="Autre compte">Autre compte</option></select></label></div><div class="dialog-actions"><button class="button button-secondary" type="button" id="cancel-edit-account">Annuler</button><button class="button button-primary" type="submit">Enregistrer</button></div></form></dialog>
 
-  <script src="./cloud.bundle.js?v=42" defer></script>
-  <script src="./app.js?v=42" defer></script>
+  <script src="./cloud.bundle.js?v=43" defer></script>
+  <script src="./app.js?v=43" defer></script>
 </body>
 </html>

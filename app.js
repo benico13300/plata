@@ -305,6 +305,7 @@ function render() {
   // Recherche : libellé ou lieu, sur tous les mois (accents et majuscules ignorés), du plus récent au plus ancien.
   const query = foldText($('operation-search').value);
   const searching = query !== '';
+  $('search-clear').classList.toggle('hidden', !searching);
   const listed = searching
     ? visibleOperations().filter(operation => foldText(operation.title).includes(query) || foldText(operation.place).includes(query)).sort((a, b) => b.date.localeCompare(a.date))
     : monthOperations;
@@ -647,6 +648,7 @@ $('type-filters').addEventListener('click', event => {
 });
 $('clear-filters').addEventListener('click', () => { typeFilter.clear(); plannedOnly = false; $('operation-search').value = ''; render(); });
 $('operation-search').addEventListener('input', render);
+$('search-clear').addEventListener('click', () => { $('operation-search').value = ''; render(); $('operation-search').focus(); });
 
 // Vue sur un seul compte
 function pickAccount(id) { viewAccountId = id; viewOverride = true; render(); }
