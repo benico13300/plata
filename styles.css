@@ -317,3 +317,10 @@ html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
 #backup-dialog .dialog-actions{margin-top:4px}
 .flash-card{animation:flashCard 2.6s ease-out}
 @keyframes flashCard{0%,60%{box-shadow:0 0 0 4px var(--green)}100%{box-shadow:0 0 0 4px transparent}}
+
+.search-wrap{position:relative;display:block}
+.search-wrap input{padding-right:32px}
+.search-wrap input::-webkit-search-cancel-button,.search-wrap input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:50%;background:#e4e9e3;color:#4a564c;font:600 16px/22px 'DM Sans',sans-serif;padding:0;cursor:pointer}
+.search-clear:hover{background:#d3dbd2}
+.search-clear.hidden{display:none}
