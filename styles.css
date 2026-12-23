@@ -324,3 +324,13 @@ html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
 .search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:50%;background:#e4e9e3;color:#4a564c;font:600 16px/22px 'DM Sans',sans-serif;padding:0;cursor:pointer}
 .search-clear:hover{background:#d3dbd2}
 .search-clear.hidden{display:none}
+
+/* Logos des banques */
+.account-avatar.has-logo{background:#fff;border:1px solid var(--line);overflow:hidden;padding:0;color:inherit}
+.account-avatar.has-logo .bank-logo-avatar{width:100%;height:100%;display:block;object-fit:contain}
+.account-avatar.has-logo.bank-cepac,.account-avatar.has-logo.bank-qonto{border-color:transparent}
+.account-avatar.has-logo.bank-cepac .bank-logo-avatar,.account-avatar.has-logo.bank-qonto .bank-logo-avatar{object-fit:cover}
+.account-avatar.admin-logo{width:30px;height:30px;border-radius:9px;margin:0 10px 0 2px;flex:none}
+.bank-logo-inline{width:20px;height:20px;border-radius:5px;vertical-align:-5px;margin:0 1px 0 0;object-fit:cover;background:#fff;border:1px solid var(--line)}
+.transaction-name .bank-logo-inline{object-fit:contain}
+.account-avatar.admin-logo:not(.has-logo){font-size:14px}

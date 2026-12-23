@@ -246,6 +246,28 @@ function flowOf(operation) {
   if (operation.accountId === accountId) return 'out';
   return 'neutral';
 }
+// Logos des banques : reconnus d'après le nom du compte (ex. « Caisse d'Épargne », « BoursoBank », « Bourso+ »).
+const BANK_LOGOS = [
+  { key: 'cepac', label: 'Caisse d’Épargne / CEPAC', test: /cepac|caisse\s*d.?\s*epargne/ },
+  { key: 'bourso', label: 'BoursoBank', test: /bourso/ },
+  { key: 'qonto', label: 'Qonto', test: /qonto/ },
+  { key: 'natixis', label: 'Natixis', test: /natixis/ },
+  { key: 'regard', label: 'Regard', test: /regard/ }
+];
+function bankLogoOf(account) {
+  const name = foldText(account && account.name || '');
+  return BANK_LOGOS.find(bank => bank.test.test(name)) || null;
+}
+function bankLogoImg(bank, cls) { return `<img class="bank-logo ${cls}" src="./logos/${bank.key}.png?v=44" alt="${escapeHTML(bank.label)}" title="${escapeHTML(bank.label)}" width="128" height="128" loading="lazy" decoding="async">`; }
+function accountAvatarHTML(account) {
+  const bank = bankLogoOf(account);
+  return bank ? `<span class="account-avatar has-logo bank-${bank.key}">${bankLogoImg(bank, 'bank-logo-avatar')}</span>` : `<span class="account-avatar">${escapeHTML(account.icon || '▤')}</span>`;
+}
+function accountLabelHTML(id) { // nom du compte précédé de son logo (liste des opérations)
+  const account = state.accounts.find(item => item.id === id);
+  const bank = bankLogoOf(account);
+  return `${bank ? `${bankLogoImg(bank, 'bank-logo-inline')} ` : ''}${escapeHTML(accountName(id))}`;
+}
 function accountName(id) { return state.accounts.find(account => account.id === id)?.name || 'Compte supprimé'; }
 function touchesAccount(operation, accountId) {
   return operation.accountId === accountId || (isInternal(operation) && operation.destinationAccountId === accountId);
@@ -339,7 +361,7 @@ function render() {
 
   // Quand tous les comptes sont affichés, un clic sur un compte ne garde que celui-ci.
   const canPick = !selectedAccountId() && state.accounts.length > 1;
-  $('accounts-list').innerHTML = accounts.map(account => `<div class="account-row${canPick ? ' is-clickable' : ''}"${canPick ? ` role="button" tabindex="0" data-pick-account="${escapeHTML(account.id)}" aria-label="Afficher uniquement ${escapeHTML(account.name)}"` : ''}><span class="account-avatar">${escapeHTML(account.icon || '▤')}</span><div class="account-meta"><strong>${escapeHTML(account.name)}</strong><span>Solde au ${escapeHTML(dateFormatter.format(new Date()))}</span></div><strong class="account-balance">${money(accountBalance(account, monthEnd, false))}</strong>${canPick ? '<span class="account-open" aria-hidden="true">›</span>' : ''}</div>`).join('');
+  $('accounts-list').innerHTML = accounts.map(account => `<div class="account-row${canPick ? ' is-clickable' : ''}"${canPick ? ` role="button" tabindex="0" data-pick-account="${escapeHTML(account.id)}" aria-label="Afficher uniquement ${escapeHTML(account.name)}"` : ''}>${accountAvatarHTML(account)}<div class="account-meta"><strong>${escapeHTML(account.name)}</strong><span>Solde au ${escapeHTML(dateFormatter.format(new Date()))}</span></div><strong class="account-balance">${money(accountBalance(account, monthEnd, false))}</strong>${canPick ? '<span class="account-open" aria-hidden="true">›</span>' : ''}</div>`).join('');
   const viewing = viewAccountId !== '' && selectedAccountId() === viewAccountId;
   $('accounts-toggle').setAttribute('aria-pressed', String(viewOverride));
   $('clear-account-filter').classList.toggle('hidden', !viewing);
@@ -358,11 +380,10 @@ function render() {
     const info = TYPE_INFO[operation.type] || TYPE_INFO.card;
     const flow = flowOf(operation);
     const prefix = flow === 'in' ? '+' : flow === 'out' ? '−' : '⇄ ';
-    const destination = isInternal(operation) ? ` → ${operation.destinationAccountId ? accountName(operation.destinationAccountId) : 'destination à définir'}` : '';
     const place = operation.place ? ` · 📍 ${operation.place}` : '';
     const id = escapeHTML(operation.id);
     const title = escapeHTML(operation.title);
-    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${escapeHTML(accountName(operation.accountId))}${escapeHTML(destination)}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${flow === 'in' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
+    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${accountLabelHTML(operation.accountId)}${isInternal(operation) ? ` → ${operation.destinationAccountId ? accountLabelHTML(operation.destinationAccountId) : 'destination à définir'}` : ''}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${flow === 'in' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
   }).join('');
   const filteredOut = listed.length > 0 && shown.length === 0;
   $('empty-title').textContent = filteredOut || searching ? 'Aucune opération ne correspond' : 'Rien à afficher pour le moment';
@@ -595,7 +616,7 @@ function renderAdmin() {
   $('admin-default-account').innerHTML = '<option value="">Tous les comptes</option>' + state.accounts.map(account => `<option value="${escapeHTML(account.id)}">${escapeHTML(account.name)}</option>`).join('');
   $('admin-default-account').value = current;
 
-  $('admin-account-list').innerHTML = state.accounts.map(account => `<li data-account-id="${escapeHTML(account.id)}"><button type="button" class="drag-handle" data-drag-account="${escapeHTML(account.id)}" aria-label="Déplacer le compte ${escapeHTML(account.name)} (glisser, ou flèches haut/bas du clavier)" title="Glisser pour changer l’ordre">⋮⋮</button><span class="account-info"><strong>${escapeHTML(account.name)}</strong><br><small>${escapeHTML(account.kind || 'Autre compte')} · ${money(Number(account.balance) || 0)}</small></span><span class="admin-row-actions"><button type="button" data-edit-account="${escapeHTML(account.id)}" aria-label="Modifier le compte ${escapeHTML(account.name)}">Modifier</button></span></li>`).join('');
+  $('admin-account-list').innerHTML = state.accounts.map(account => `<li data-account-id="${escapeHTML(account.id)}"><button type="button" class="drag-handle" data-drag-account="${escapeHTML(account.id)}" aria-label="Déplacer le compte ${escapeHTML(account.name)} (glisser, ou flèches haut/bas du clavier)" title="Glisser pour changer l’ordre">⋮⋮</button>${bankLogoOf(account) ? `<span class="account-avatar has-logo admin-logo bank-${bankLogoOf(account).key}">${bankLogoImg(bankLogoOf(account), 'bank-logo-avatar')}</span>` : `<span class="account-avatar admin-logo">${escapeHTML(account.icon || '▤')}</span>`}<span class="account-info"><strong>${escapeHTML(account.name)}</strong><br><small>${escapeHTML(account.kind || 'Autre compte')} · ${money(Number(account.balance) || 0)}</small></span><span class="admin-row-actions"><button type="button" data-edit-account="${escapeHTML(account.id)}" aria-label="Modifier le compte ${escapeHTML(account.name)}">Modifier</button></span></li>`).join('');
 
   categoriesAdmin.render();
   placesAdmin.render();
