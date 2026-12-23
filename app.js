@@ -52,7 +52,7 @@ function addMonths(dateString, count) {
 const cloud = window.PlataCloud;
 function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (error) { return {}; } }
 function emptyState() {
-  return { accounts: [], operations: [], categories: [...DEFAULT_CATEGORIES], places: [], placesFormatted: false, adminDefaultAccountId: loadPrefs().adminDefaultAccountId || '', lastBackupAt: loadPrefs().lastBackupAt || '', backupReminderDays: validBackupDays(loadPrefs().backupReminderDays) };
+  return { accounts: [], operations: [], categories: [...DEFAULT_CATEGORIES], places: [], placesFormatted: false, adminDefaultAccountId: loadPrefs().adminDefaultAccountId || '', lastBackupAt: loadPrefs().lastBackupAt || '', backupReminderDays: validBackupDays(loadPrefs().backupReminderDays), dismissedRecurring: [] };
 }
 let state = emptyState();
 let displayedMonth = new Date();
@@ -71,7 +71,8 @@ function normalizeState(stored) {
     places: Array.isArray(stored.places) ? stored.places.filter(p => typeof p === 'string' && p.trim()) : [],
     adminDefaultAccountId: typeof stored.adminDefaultAccountId === 'string' ? stored.adminDefaultAccountId : '',
     lastBackupAt: typeof stored.lastBackupAt === 'string' ? stored.lastBackupAt : '',
-    backupReminderDays: validBackupDays(stored.backupReminderDays)
+    backupReminderDays: validBackupDays(stored.backupReminderDays),
+    dismissedRecurring: Array.isArray(stored.dismissedRecurring) ? stored.dismissedRecurring.filter(key => typeof key === 'string') : []
   };
   // Les anciens « types personnalisés » n'existent plus : l'opération redevient
   // une carte bancaire (dépense) ou une entrée d'argent (crédit), sa catégorie est conservée.
@@ -110,7 +111,7 @@ function stable(value) { // JSON à clés triées, pour comparer deux documents
 function clean(object) { return JSON.parse(JSON.stringify(object)); } // retire les undefined (refusés par Firestore)
 function accountDoc(account, index) { const { id, ...rest } = account; return clean({ ...rest, order: index }); }
 function operationDoc(operation) { const { id, ...rest } = operation; return clean(rest); }
-function settingsDoc() { return { categories: [...state.categories], places: [...state.places], placesFormatted: state.placesFormatted === true, defaultAccountId: state.adminDefaultAccountId || '', lastBackupAt: state.lastBackupAt || '', backupReminderDays: validBackupDays(state.backupReminderDays), schemaVersion: 1 }; }
+function settingsDoc() { return { categories: [...state.categories], places: [...state.places], placesFormatted: state.placesFormatted === true, defaultAccountId: state.adminDefaultAccountId || '', lastBackupAt: state.lastBackupAt || '', backupReminderDays: validBackupDays(state.backupReminderDays), dismissedRecurring: [...new Set(state.dismissedRecurring || [])].sort(), schemaVersion: 1 }; }
 // « Compte affiché au lancement » est synchronisé dans le cloud (valable sur le PC et le téléphone).
 let defaultAccountMissingInCloud = false;
 // Date de la dernière sauvegarde (JSON) : synchronisée aussi, pour ne pas rappeler la même sauvegarde sur chaque appareil.
@@ -149,6 +150,7 @@ function applyCloudChanges(kind, changes, meta) {
       state.categories = Array.isArray(change.data.categories) ? change.data.categories : state.categories;
       state.places = Array.isArray(change.data.places) ? change.data.places : state.places;
       state.placesFormatted = change.data.placesFormatted === true;
+      if (Array.isArray(change.data.dismissedRecurring)) state.dismissedRecurring = change.data.dismissedRecurring.filter(key => typeof key === 'string');
       if (typeof change.data.defaultAccountId === 'string') { state.adminDefaultAccountId = change.data.defaultAccountId; savePrefs(); defaultAccountMissingInCloud = false; }
       else defaultAccountMissingInCloud = true; // réglage pas encore dans le cloud : le choix de cet appareil y sera envoyé
       const cloudBackup = typeof change.data.lastBackupAt === 'string' ? change.data.lastBackupAt : '';
@@ -1282,15 +1284,17 @@ function seriesReference(operations) {
 }
 // Opérations qui reviennent sur au moins 3 mois (même type, compte et libellé) sans appartenir à une série.
 let detectedCache = [];
+function detectedKey(operation) { return `${operation.type}|${operation.accountId}|${foldText(operation.title)}`; }
 function detectedList() {
   const groups = new Map();
   state.operations.forEach(operation => {
     if (operation.seriesId || !operation.title) return;
-    const key = `${operation.type}|${operation.accountId}|${foldText(operation.title)}`;
+    const key = detectedKey(operation);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(operation);
   });
-  return [...groups.values()].filter(operations => new Set(operations.map(operation => operation.date.slice(0, 7))).size >= 3)
+  const dismissed = new Set(state.dismissedRecurring || []);
+  return [...groups.entries()].filter(([key]) => !dismissed.has(key)).map(([, operations]) => operations).filter(operations => new Set(operations.map(operation => operation.date.slice(0, 7))).size >= 3)
     .map(operations => operations.sort((a, b) => a.date.localeCompare(b.date))).sort((a, b) => b.length - a.length);
 }
 function seriesCardHTML(operations, action) {
@@ -1310,8 +1314,11 @@ function renderRecurring() {
     : '<p class="series-empty">Aucune série pour le moment. Créez-en une avec « Créer plusieurs occurrences mensuelles » dans une opération, ou à partir des récurrences détectées ci-dessous.</p>';
   detectedCache = detectedList();
   $('recurring-detected').innerHTML = detectedCache.length
-    ? detectedCache.map((operations, index) => seriesCardHTML(operations, `<button class="button button-secondary" type="button" data-make-series="${index}">Créer la série</button>`)).join('')
+    ? detectedCache.map((operations, index) => seriesCardHTML(operations, `<button class="button button-secondary" type="button" data-make-series="${index}">Créer la série</button><button class="button button-danger-soft" type="button" data-dismiss-detected="${index}" title="Retirer cette proposition de la liste">Supprimer</button>`)).join('')
     : '<p class="series-empty">Aucune récurrence détectée.</p>';
+  const hidden = (state.dismissedRecurring || []).length;
+  $('recurring-restore-row').classList.toggle('hidden', !hidden);
+  $('recurring-restore-text').textContent = `${hidden} proposition${hidden > 1 ? 's' : ''} supprimée${hidden > 1 ? 's' : ''}.`;
 }
 let editingSeriesId = null;
 function openSeriesDialog(id) {
@@ -1383,6 +1390,14 @@ $('recurring-detected').addEventListener('click', event => {
   operations.forEach(operation => { operation.seriesId = id; });
   saveState(); render(); notify(`Série « ${operations[0].title} » créée (${operations.length} occurrences).`);
 });
+$('recurring-detected').addEventListener('click', event => {
+  const button = event.target.closest('[data-dismiss-detected]');
+  const operations = button && detectedCache[Number(button.dataset.dismissDetected)];
+  if (!operations) return;
+  state.dismissedRecurring = [...new Set([...(state.dismissedRecurring || []), detectedKey(operations[0])])];
+  saveState(); render(); notify(`Proposition « ${operations[0].title} » supprimée. Aucune opération n’a été touchée.`);
+});
+$('recurring-restore').addEventListener('click', () => { state.dismissedRecurring = []; saveState(); render(); });
 $('series-form').addEventListener('submit', submitSeries);
 ['close-series', 'cancel-series'].forEach(id => $(id).addEventListener('click', () => $('series-dialog').close()));
 $('series-delete-planned').addEventListener('click', () => {

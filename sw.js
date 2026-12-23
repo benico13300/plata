@@ -2,7 +2,7 @@
 // Windows (enregistré avec ?offline=1) : l'application s'ouvre sans réseau grâce au cache de l'interface.
 // Téléphone : aucun cache, l'application exige une connexion (les données ne sont pas conservées sur l'appareil).
 const OFFLINE = new URL(self.location.href).searchParams.get('offline') === '1';
-const CACHE_NAME = 'plata-shell-v44';
+const CACHE_NAME = 'plata-shell-v45';
 const APP_SHELL = ['./', './index.html', './styles.css', './dark.css', './app.js', './cloud.bundle.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './logo.png', './logos/cepac.png?v=44', './logos/bourso.png?v=44', './logos/qonto.png?v=44', './logos/natixis.png?v=44', './logos/regard.png?v=44'];
 
 self.addEventListener('install', event => {
