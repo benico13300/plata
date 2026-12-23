@@ -194,6 +194,10 @@ html[data-theme="dark"] .backup-last{color:#bfc6c0}
 html[data-theme="dark"] .backup-last.is-old{color:#e29e9a}
 html[data-theme="dark"] .search-clear{border:0;border-radius:50%;background:#0e100e;color:#c7cfc9}
 html[data-theme="dark"] .search-clear:hover{background:#0c0d0b}
+html[data-theme="dark"] .account-avatar.has-logo{background:#202020;color:inherit}
+html[data-theme="dark"] .account-avatar.has-logo.bank-cepac, html[data-theme="dark"] .account-avatar.has-logo.bank-qonto{border-color:transparent}
+html[data-theme="dark"] .account-avatar.admin-logo{border-radius:9px}
+html[data-theme="dark"] .bank-logo-inline{border-radius:5px;background:#202020}
 /* Retouches manuelles */
 html[data-theme="dark"]{color-scheme:dark;--green:#2f7d57;--green-dark:#256a49;--green-text:#6cc795;--muted:#9aa59c;--line:#2a322c;--panel:#1d221e;--soft:#171c18;background:#101411;color:#e3e9e4}
 html[data-theme="dark"] .summary-primary .card-heading,html[data-theme="dark"] .summary-primary p{color:#d8e6dc}
@@ -205,3 +209,5 @@ html[data-theme="dark"] .backup-last.is-old{color:#ff9a8f}
 html[data-theme="dark"] .transaction-row.row-yellow,html[data-theme="dark"] .series-card.row-yellow{background:#4b4114;box-shadow:inset 4px 0 0 #e8bf3b}
 html[data-theme="dark"] .transaction-row.row-blue,html[data-theme="dark"] .series-card.row-blue{background:#17406b;box-shadow:inset 4px 0 0 #5ba6f0}
 html[data-theme="dark"] .transaction-row.row-red,html[data-theme="dark"] .series-card.row-red{background:#5a2420;box-shadow:inset 4px 0 0 #ee6a5e}
+html[data-theme="dark"] .account-avatar.has-logo{background:#fff;border-color:#2b352d}
+html[data-theme="dark"] .bank-logo-inline{background:#fff;border-color:#2b352d}
