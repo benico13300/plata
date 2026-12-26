@@ -417,7 +417,7 @@ function renderCategories() {
   $('category-field').classList.toggle('hidden', isInternal({ type }));
   $('place-field').classList.toggle('hidden', isInternal({ type }));
   updatePlaceOther();
-  const choices = editing && editing.category && !isInternal(editing) && !state.categories.includes(editing.category) ? [...state.categories, editing.category] : state.categories;
+  const choices = editing && editing.category && !isInternal(editing) && !state.categories.includes(editing.category) ? [...state.categories, editing.category].sort(compareNames) : [...state.categories].sort(compareNames);
   select.innerHTML = choices.map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join('');
   const suggested = TYPE_INFO[type]?.category;
   if (suggested && state.categories.includes(suggested)) select.value = suggested;
@@ -814,12 +814,15 @@ function moveAccount(id, targetIndex) {
 })();
 
 // Administration : listes modifiables (catégories, lieux) — ajouter, modifier, supprimer.
+// Tri alphabétique français (sans tenir compte des majuscules ni des accents).
+const compareNames = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
 function createListAdmin(cfg) {
   const list = $(cfg.listId);
   let editing = null;
   const items = () => state[cfg.stateKey];
   const usage = name => state.operations.filter(operation => operation[cfg.opKey] === name).length;
   function renderList() {
+    if (cfg.sorted) items().sort(compareNames);
     list.innerHTML = items().map((name, index) => {
       if (name === editing) {
         return `<li class="editing"><input type="text" maxlength="60" value="${escapeHTML(name)}" data-item-input aria-label="Nouveau nom : ${escapeHTML(name)}"><span class="admin-row-actions"><button type="button" data-save-item="${index}">Enregistrer</button><button type="button" class="muted" data-cancel-item>Annuler</button></span></li>`;
@@ -835,6 +838,7 @@ function createListAdmin(cfg) {
     if (!name) return;
     if (items().some(item => sameName(item, name))) { alert(cfg.exists); return; }
     items().push(name);
+    if (cfg.sorted) items().sort(compareNames);
     saveState(); input.value = ''; render();
   });
   list.addEventListener('click', event => {
@@ -855,6 +859,7 @@ function createListAdmin(cfg) {
       if (!newName) return;
       if (items().some((item, i) => i !== index && sameName(item, newName))) { alert(cfg.exists); return; }
       items()[index] = newName;
+      if (cfg.sorted) items().sort(compareNames);
       // Les opérations déjà saisies suivent le nouveau nom.
       state.operations.forEach(operation => { if (operation[cfg.opKey] === oldName) operation[cfg.opKey] = newName; });
       editing = null;
@@ -873,7 +878,7 @@ function createListAdmin(cfg) {
   });
   return { render: renderList };
 }
-const categoriesAdmin = createListAdmin({ stateKey: 'categories', opKey: 'category', listId: 'admin-category-list', formId: 'admin-category-form', inputId: 'admin-category-name', exists: 'Cette catégorie existe déjà.', confirmDelete: name => `Supprimer la catégorie « ${name} » de la liste ? Les opérations existantes seront conservées.` });
+const categoriesAdmin = createListAdmin({ sorted: true, stateKey: 'categories', opKey: 'category', listId: 'admin-category-list', formId: 'admin-category-form', inputId: 'admin-category-name', exists: 'Cette catégorie existe déjà.', confirmDelete: name => `Supprimer la catégorie « ${name} » de la liste ? Les opérations existantes seront conservées.` });
 const placesAdmin = createListAdmin({ stateKey: 'places', opKey: 'place', listId: 'admin-place-list', formId: 'admin-place-form', inputId: 'admin-place-name', exists: 'Ce lieu existe déjà.', confirmDelete: name => `Supprimer le lieu « ${name} » de la liste ? Les opérations existantes seront conservées.` });
 
 
@@ -1332,7 +1337,7 @@ function openSeriesDialog(id) {
   $('series-title').value = ref.title;
   $('series-amount').value = Number(ref.amount);
   $('series-day').value = Number(ref.date.slice(8, 10));
-  const categories = ref.category && !internal && !state.categories.some(name => sameName(name, ref.category)) ? [...state.categories, ref.category] : state.categories;
+  const categories = ref.category && !internal && !state.categories.some(name => sameName(name, ref.category)) ? [...state.categories, ref.category].sort(compareNames) : [...state.categories].sort(compareNames);
   $('series-category').innerHTML = categories.map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('');
   $('series-category').value = ref.category || '';
   const places = ref.place && !state.places.some(name => sameName(name, ref.place)) ? [...state.places, ref.place] : state.places;
