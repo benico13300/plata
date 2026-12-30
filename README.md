@@ -35,3 +35,4 @@ Console Firebase → Firestore Database → onglet **Règles** → coller le con
 
 La clé `apiKey` de `src/cloud.js` est publique par conception : la protection vient des règles Firestore et de la liste des domaines autorisés (Authentication → Paramètres).
 
+
