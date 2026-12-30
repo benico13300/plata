@@ -27,9 +27,23 @@ const TYPE_INFO = {
   transfer: { label: 'Virement', icon: '⇄', category: 'Virement' },
   savings: { label: 'Épargne', icon: '◈', category: 'Épargne' }
 };
+// Symboles des types d'opération : tracés schématiques (24×24, trait uniquement, couleur héritée du texte).
+const TYPE_SVG = {
+  income: '<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 10h18"/><path d="M6.5 14.8h4"/>',
+  'direct-debit': '<rect x="4" y="5" width="16" height="15" rx="2.6"/><path d="M4 10h16"/><path d="M8.2 3v4M15.8 3v4"/><path d="M9.5 16.6l5-4.2"/><path d="M11.2 12.4h3.3v3.3"/>',
+  withdrawal: '<rect x="3" y="7" width="18" height="10.5" rx="2.2"/><circle cx="12" cy="12.2" r="2.6"/><path d="M6.4 12.2h.01M17.6 12.2h.01"/>',
+  check: '<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M6.5 10h6M6.5 13.5h3.6"/><path d="M13.6 14.6c1-1.6 1.8-1.6 2.4-.3.5 1.1 1.3 1.1 1.9 0"/>',
+  transfer: '<path d="M4 8h14.5"/><path d="M15 4.5 18.5 8 15 11.5"/><path d="M20 16H5.5"/><path d="M9 12.5 5.5 16 9 19.5"/>',
+  savings: '<path d="M5 12.6c0-3.4 3-6.1 7-6.1 1.3 0 2.5.3 3.5.8l3-1.3v3.4c1 .9 1.5 2 1.5 3.2 0 1.3-.6 2.4-1.5 3.3V19h-3v-1.5c-.7.2-1.5.4-2.4.4h-.7c-.9 0-1.7-.1-2.4-.4V19H7.5v-2.9C6 15.2 5 14 5 12.6z"/><path d="M9.4 9.2h3"/><circle cx="15.4" cy="11.4" r=".6"/>'
+};
+function typeIconHTML(type, size) {
+  return `<svg class="type-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYPE_SVG[type] || TYPE_SVG.card}</svg>`;
+}
 const COLOR_CLASSES = { red: 'row-red', yellow: 'row-yellow', blue: 'row-blue' }; // couleur de ligne choisie à la saisie
 const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const weekdayFormatter = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
 const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 
 /* ---------- Petits outils ---------- */
@@ -336,7 +350,7 @@ function render() {
   const byType = type => listed.filter(operation => operation.type === type).length;
   $('type-filters').innerHTML = Object.entries(TYPE_INFO).map(([type, info]) => {
     const count = byType(type);
-    return `<button type="button" class="type-chip${typeFilter.has(type) ? ' is-active' : ''}${count === 0 ? ' is-empty' : ''}" data-type-filter="${type}" aria-pressed="${typeFilter.has(type)}">${info.icon} ${escapeHTML(info.label)} <span class="chip-count">${count}</span></button>`;
+    return `<button type="button" class="type-chip${typeFilter.has(type) ? ' is-active' : ''}${count === 0 ? ' is-empty' : ''}" data-type-filter="${type}" aria-pressed="${typeFilter.has(type)}">${typeIconHTML(type, 14)} ${escapeHTML(info.label)} <span class="chip-count">${count}</span></button>`;
   }).join('');
   const shown = listed.filter(operation => (!plannedOnly || operation.status !== 'realized') && (typeFilter.size === 0 || typeFilter.has(operation.type)));
   const filtering = typeFilter.size > 0 || plannedOnly || searching;
@@ -378,14 +392,24 @@ function render() {
   $('month-transfers').textContent = money(sum(monthOperations.filter(isInternal)));
   $('activity-count').textContent = `${monthOperations.length} opération${monthOperations.length === 1 ? '' : 's'}`;
 
+  // Séparateur « mois année » quand un filtre est actif (recherche sur tous les mois, type ou prévues seulement).
+  const monthHeaders = searching || typeFilter.size > 0 || plannedOnly;
+  let lastMonth = '';
   $('transactions-list').innerHTML = shown.map(operation => {
     const info = TYPE_INFO[operation.type] || TYPE_INFO.card;
     const flow = flowOf(operation);
     const prefix = flow === 'in' ? '+' : flow === 'out' ? '−' : '⇄ ';
-    const place = operation.place ? ` · 📍 ${operation.place}` : '';
+    const place = operation.place ? ` · <span class="op-place">📍 ${escapeHTML(operation.place)}</span>` : '';
+    const date = operationDate(operation);
+    let header = '';
+    if (monthHeaders && operation.date.slice(0, 7) !== lastMonth) {
+      lastMonth = operation.date.slice(0, 7);
+      const label = monthFormatter.format(date);
+      header = `<div class="month-separator" role="presentation"><span>${escapeHTML(label.charAt(0).toUpperCase() + label.slice(1))}</span></div>`;
+    }
     const id = escapeHTML(operation.id);
     const title = escapeHTML(operation.title);
-    return `<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><span class="transaction-symbol">${info.icon}</span><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${accountLabelHTML(operation.accountId)}${isInternal(operation) ? ` → ${operation.destinationAccountId ? accountLabelHTML(operation.destinationAccountId) : 'destination à définir'}` : ''}${escapeHTML(place)}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><time class="transaction-date" datetime="${escapeHTML(operation.date)}">${escapeHTML(dateFormatter.format(operationDate(operation)))}</time><strong class="transaction-amount ${flow === 'in' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
+    return `${header}<article class="transaction-row${COLOR_CLASSES[operation.color] ? ` ${COLOR_CLASSES[operation.color]}` : ''}"><div class="transaction-lead"><time class="transaction-day" datetime="${escapeHTML(operation.date)}" title="${escapeHTML(dateFormatter.format(date))}"><b>${Number(operation.date.slice(8, 10))}</b><small>${escapeHTML(weekdayFormatter.format(date).replace('.', ''))}</small></time><span class="transaction-symbol" title="${escapeHTML(info.label)}">${typeIconHTML(operation.type, 20)}</span></div><div class="transaction-name"><strong>${title}</strong>${operation.reimbursable ? '<em class="reimb-badge" title="Frais remboursable : à reporter sur la note de frais">🧾 Note de frais</em>' : ''}<span>${escapeHTML(info.label)} · ${accountLabelHTML(operation.accountId)}${isInternal(operation) ? ` → ${operation.destinationAccountId ? accountLabelHTML(operation.destinationAccountId) : 'destination à définir'}` : ''}${place}</span></div><span class="transaction-category">${escapeHTML(operation.category || info.label)}</span><strong class="transaction-amount ${flow === 'in' ? 'positive' : ''}">${prefix}${money(Number(operation.amount))}</strong><button class="status-button ${operation.status === 'realized' ? 'realized' : ''}" type="button" data-toggle="${id}" title="${operation.status === 'realized' ? 'Cliquer pour repasser en prévue' : 'Cliquer pour passer en réalisée'}" aria-label="${operation.status === 'realized' ? 'Réalisée, cliquer pour marquer comme prévue' : 'Prévue, cliquer pour marquer comme réalisée'}">${operation.status === 'realized' ? '✓ Réalisée' : '◷ Prévue'}</button><span class="row-actions"><button class="row-button edit-button" type="button" data-edit="${id}" title="Modifier" aria-label="Modifier ${title}">✎</button><button class="row-button delete-button" type="button" data-delete="${id}" title="Supprimer" aria-label="Supprimer ${title}">🗑</button></span></article>`;
   }).join('');
   const filteredOut = listed.length > 0 && shown.length === 0;
   $('empty-title').textContent = filteredOut || searching ? 'Aucune opération ne correspond' : 'Rien à afficher pour le moment';

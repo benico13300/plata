@@ -10,3 +10,8 @@ html[data-theme="dark"] .transaction-row.row-blue,html[data-theme="dark"] .serie
 html[data-theme="dark"] .transaction-row.row-red,html[data-theme="dark"] .series-card.row-red{background:#5a2420;box-shadow:inset 4px 0 0 #ee6a5e}
 html[data-theme="dark"] .account-avatar.has-logo{background:#fff;border-color:#2b352d}
 html[data-theme="dark"] .bank-logo-inline{background:#fff;border-color:#2b352d}
+html[data-theme="dark"] .transaction-day{background:#1f3a2b;color:#8fdcb0}
+html[data-theme="dark"] .transaction-day small{color:#6fb48d}
+html[data-theme="dark"] .month-separator{color:#a9b5ab}
+html[data-theme="dark"] .month-separator::after{background:#2f3b32}
+html[data-theme="dark"] .op-place{color:#c5cfc7}
