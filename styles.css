@@ -358,3 +358,7 @@ html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
 .transaction-day b{font-size:14px}.transaction-day small{font-size:8px;margin-top:1px}
 }
 @media(max-width:390px){.transaction-day{width:31px}}
+
+/* Le lieu sur sa propre ligne, toujours visible */
+.transaction-name span{-webkit-line-clamp:3}
+.transaction-name .op-place{display:-webkit-box;-webkit-line-clamp:2;margin-top:2px}
